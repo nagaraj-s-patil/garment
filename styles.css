@@ -114,3 +114,11 @@ dialog.pdfdlg::backdrop{background:#000000b8}
 .pgtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.pgtools span{margin-right:auto;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .pgtools .btn{padding:7px 14px;font-size:13px}
 .pgbox canvas{display:block;width:100%;height:auto;background:#fff;min-height:200px}
+
+/* big simple tiles */
+.big3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.tile{text-align:center;align-items:center;gap:10px;padding:28px 20px;border:2px solid var(--line,#3a3326)}
+.tile .ico{font-size:56px;line-height:1}
+.tile h3{font-size:24px;margin:4px 0}
+.tile p{font-size:16px;max-width:30ch}
+.tile .btn{margin-top:auto;font-size:17px;padding:12px 22px}

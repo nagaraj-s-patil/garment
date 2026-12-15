@@ -31,10 +31,14 @@ function home(){
   <p>Your weekly notes and guides, split into short lessons. Read the notes, look at the original pages, and tick each lesson when you have revised it. Gold underlined words open that product in the catalogue.</p>
   ${last?`<a class="btn" href="#/lesson/${last.id}">Continue: ${esc(last.title)}</a>`:`<a class="btn" href="#/lesson/1-1">Start with Week 1</a>`}</section>
   <div class="stats"><div class="stat"><b>${W.length}</b><span>Parts</span></div><div class="stat"><b>${topics.length}</b><span>Lessons</span></div><div class="stat"><b>${nPages}</b><span>Original pages</span></div><div class="stat"><b>${Math.round(100*done.size/topics.length)}%</b><span>Revised so far</span></div></div>
+  <h2 class="sec">What do you want to do?</h2>
+  <div class="grid big3">
+    <a class="card tile" href="${last?'#/lesson/'+last.id:'#/lesson/1-1'}"><span class="ico">📖</span><h3>Read my lessons</h3><p>Tap here to open your notes. Each lesson is short and easy to read.</p><span class="btn">Tap to read →</span></a>
+    <a class="card tile" href="catalogue/index.html"><span class="ico">👕</span><h3>See garment styles</h3><p>Tap here to see photos and details of T-shirts, polos, hoodies and more.</p><span class="btn">Tap to see →</span></a>
+    <a class="card tile" href="#/library"><span class="ico">📁</span><h3>My own files</h3><p>Tap here to keep your own PDFs and pictures, and copy them to share.</p><span class="btn">Tap to open →</span></a>
+  </div>
   <h2 class="sec">Weekly notes</h2><div class="grid">${weeks.map(card).join('')}</div>
-  <h2 class="sec">Guides &amp; reference</h2><div class="grid">${guides.map(card).join('')}
-  <a class="card cat" href="#/library"><div class="eyebrow">Your own files</div><h3>My library</h3><p>Add your own PDFs and photos. Click to copy a picture or a PDF page and use it anywhere.</p><span class="btn ghost" style="align-self:flex-start">Open my library</span></a>
-  <a class="card cat" href="catalogue/index.html"><div class="eyebrow">Part ${W.length+1} · Reference</div><h3>Style catalogue</h3><p>Garment styles, options and methods with photos and details, from your Excel database.</p><span class="btn ghost" style="align-self:flex-start">Open catalogue</span></a></div>`;
+  <h2 class="sec">Guides &amp; reference</h2><div class="grid">${guides.map(card).join('')}</div>`;
 }
 function week(n){
   const w=W.find(x=>x.num==n);if(!w)return home();
@@ -183,11 +187,12 @@ async function viewPdf(item){
 }
 /* --- library page --- */
 async function library(){
-  let items=await dbAll(),dirName=null;try{const h=await metaGet('dir');dirName=h&&h.name}catch(e){}
+  let items=[],dirName=null;
+  try{items=await dbAll()}catch(e){app.innerHTML=`<div class="crumb"><a href="#/">Home</a> / My files</div><h1>My files</h1><p style="max-width:60ch">This page cannot save files in your browser right now. This usually happens in a Private or Incognito window. Please open the website in a normal window and try again.</p><a class="btn" href="#/">← Back to Home</a>`;return}
   const cats=[...new Set(['Measurement','Fabric','Printing','Notes','Other',...items.map(x=>x.category).filter(Boolean)])];
   const supports='showDirectoryPicker' in window;
-  app.innerHTML=`<div class="crumb"><a href="#/">Home</a> / My library</div>
-  <div class="eyebrow">Your own files</div><h1 style="font-size:clamp(30px,5vw,52px);margin:6px 0 10px">My library</h1>
+  app.innerHTML=`<div class="crumb"><a href="#/">Home</a> / My files</div>
+  <div class="eyebrow">Your own files</div><h1 style="font-size:clamp(30px,5vw,52px);margin:6px 0 10px">📁 My files</h1>
   <p style="color:var(--mute);max-width:64ch;margin:0 0 20px">Add your PDFs and photos here. Click to copy a photo or a PDF page and paste it anywhere. Your files are saved in this browser on this device.</p>
   <div class="libbox" id="drop"><div class="libadd"><label class="btn" for="libFiles">+ Add PDFs or photos</label><input id="libFiles" type="file" accept="application/pdf,image/*" multiple hidden>
     <input id="libCat" list="catl" placeholder="Category (optional)"><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><input id="libNote" placeholder="Note (optional)"></div>
@@ -215,9 +220,8 @@ async function library(){
   }
   $('bXlsx').onclick=async()=>{try{download(await buildXlsx(await dbAll()),'Library_Index.xlsx')}catch(e){toast(e.message)}};
 }
-(function(){const n=document.querySelector('.top nav');if(n){const a=document.createElement('a');a.href='#/library';a.id='navLib';a.textContent='My library';n.insertBefore(a,n.children[1]||null)}})();
 function route(){
-  const h=location.hash.replace(/^#\/?/,'').split('/');window.scrollTo(0,0);const isLib=h[0]==='library';$('navLearn').classList.toggle('on',!isLib);const nl=$('navLib');if(nl)nl.classList.toggle('on',isLib);
+  const h=location.hash.replace(/^#\/?/,'').split('/');window.scrollTo(0,0);const isLib=h[0]==='library';
   if(h[0]==='week')week(h[1]);else if(h[0]==='lesson')lesson(h[1]);else if(h[0]==='search')search(h.slice(1).join('/'));else if(isLib)library();else home();
 }
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())location.hash='#/search/'+encodeURIComponent(e.target.value.trim())});

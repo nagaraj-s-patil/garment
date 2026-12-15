@@ -35,6 +35,7 @@ function home(){
   <div class="grid big3">
     <a class="card tile" href="${last?'#/lesson/'+last.id:'#/lesson/1-1'}"><span class="ico">📖</span><h3>Read my lessons</h3><p>Tap here to open your notes. Each lesson is short and easy to read.</p><span class="btn">Tap to read →</span></a>
     <a class="card tile" href="catalogue/index.html"><span class="ico">👕</span><h3>See garment styles</h3><p>Tap here to see photos and details of T-shirts, polos, hoodies and more.</p><span class="btn">Tap to see →</span></a>
+    <a class="card tile" href="#/docs"><span class="ico">📑</span><h3>Open 2 PDFs together</h3><p>Tap here to read the Price Catalogue and the L Size guide side by side.</p><span class="btn">Tap to open →</span></a>
     <a class="card tile" href="#/library"><span class="ico">📁</span><h3>My own files</h3><p>Tap here to keep your own PDFs and pictures, and copy them to share.</p><span class="btn">Tap to open →</span></a>
   </div>
   <h2 class="sec">Weekly notes</h2><div class="grid">${weeks.map(card).join('')}</div>
@@ -89,7 +90,7 @@ function search(q){
   app.innerHTML=`<div class="crumb"><a href="#/">Home</a> / Search</div><h1 style="font-size:38px;margin-bottom:18px">Search: “${esc(q)}”</h1>${hits.length?hits.map(h=>`<a class="hit" href="#/lesson/${h.t.id}"><small>${lab(h.t.week)} · ${h.c} match${h.c==1?'':'es'}</small><b>${esc(h.t.title)}</b><p>${hl(h.snip)}</p></a>`).join(''):`<p class="empty">${ql.length>1?'Nothing found. Try a shorter or different word.':'Type at least 2 letters.'}</p>`}`;
 }
 /* ================= MY LIBRARY: add PDFs / photos, copy pages, keep a copy in a folder + Excel list ================= */
-const PDFJS_BASE='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
+const PDFJS_BASE=new URL('lib/pdfjs/',document.baseURI).href;
 let pdfjs=null,JSZ=null,tt;
 function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3800)}
 const loadJSZip=()=>JSZ?Promise.resolve(JSZ):new Promise((res,rej)=>{if(window.JSZip)return res(JSZ=window.JSZip);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';s.onload=()=>res(JSZ=window.JSZip);s.onerror=()=>rej(new Error('Could not load the Excel tool (internet is needed once)'));document.head.appendChild(s)});
@@ -220,9 +221,53 @@ async function library(){
   }
   $('bXlsx').onclick=async()=>{try{download(await buildXlsx(await dbAll()),'Library_Index.xlsx')}catch(e){toast(e.message)}};
 }
+
+/* ================= 2 PDFs SIDE BY SIDE ================= */
+const DOCS=[
+ {file:'docs/price-catalogue-2026.pdf',title:'Price Catalogue 2026',note:'Fabrics, GSM, prices and size charts'},
+ {file:'docs/l-size-measurement-guide.pdf',title:'L Size Measurement Guide',note:"Men's garment measurements, L size"}
+];
+function docsPage(){
+  app.innerHTML=`<div class="crumb"><a href="#/">Home</a> / 2 PDFs side by side</div>
+  <h1 style="font-size:clamp(28px,4.5vw,46px);margin:6px 0 8px">📑 2 PDFs side by side</h1>
+  <p style="color:var(--mute);max-width:70ch;margin:0 0 18px">Each box opens one PDF. Use the list at the top of a box to choose which PDF it shows. Scroll inside a box to read. On a phone, the boxes sit one under the other.</p>
+  <div class="duo"><div class="pane" id="paneA"></div><div class="pane" id="paneB"></div></div>`;
+  docPane($('paneA'),0);docPane($('paneB'),1);
+}
+function docPane(root,start){
+  let doc=null,zoom=1,token=0,io=null;
+  root.innerHTML=`<div class="phead"><select class="psel" aria-label="Choose PDF">${DOCS.map((d,i)=>`<option value="${i}" ${i===start?'selected':''}>${esc(d.title)}</option>`).join('')}</select>
+    <div class="ptools"><button class="btn ghost" data-z="-" title="Smaller">－</button><button class="btn ghost" data-z="+" title="Bigger">＋</button><span class="pinfo">Loading…</span><a class="btn ghost" target="_blank" rel="noopener" data-open>Open full screen</a></div></div>
+    <div class="pnote"></div><div class="pbody"></div>`;
+  const sel=root.querySelector('.psel'),body=root.querySelector('.pbody'),info=root.querySelector('.pinfo'),note=root.querySelector('.pnote'),open=root.querySelector('[data-open]');
+  async function load(){
+    const my=++token,d=DOCS[+sel.value];open.href=d.file;note.textContent=d.note;body.innerHTML='';info.textContent='Loading…';
+    if(io)io.disconnect();
+    try{const L=await getPdfjs();doc=await L.getDocument({url:d.file}).promise}catch(e){if(my!==token)return;info.textContent='';body.innerHTML=`<div class="perr"><b>This PDF could not open here.</b><br>Tap “Open full screen” above to read it in a new tab.</div>`;return}
+    if(my!==token)return;draw(my);
+  }
+  async function draw(my){
+    if(io)io.disconnect();body.innerHTML='';
+    info.textContent=`${doc.numPages} pages`;
+    const first=await doc.getPage(1),v1=first.getViewport({scale:1}),w=Math.max(200,(body.clientWidth-16)*zoom),ratio=v1.height/v1.width;
+    io=new IntersectionObserver(es=>es.forEach(async en=>{
+      if(!en.isIntersecting)return;const el=en.target;io.unobserve(el);
+      const pg=await doc.getPage(+el.dataset.n);if(my!==token)return;
+      const dpr=Math.min(window.devicePixelRatio||1,2),vp=pg.getViewport({scale:w*dpr/pg.getViewport({scale:1}).width}),c=el.querySelector('canvas');
+      c.width=vp.width;c.height=vp.height;c.style.width=w+'px';c.style.height=(vp.height/dpr)+'px';
+      await pg.render({canvasContext:c.getContext('2d'),canvas:c,viewport:vp}).promise;el.classList.add('ready');
+    }),{root:body,rootMargin:'600px'});
+    for(let n=1;n<=doc.numPages;n++){const p=document.createElement('div');p.className='ppg';p.dataset.n=n;p.style.width=w+'px';p.style.height=(w*ratio)+'px';
+      p.innerHTML=`<canvas></canvas><span class="pnum">${n}</span>`;body.appendChild(p);io.observe(p)}
+  }
+  sel.onchange=()=>{body.scrollTop=0;load()};
+  root.querySelector('.ptools').onclick=e=>{const b=e.target.closest('[data-z]');if(!b||!doc)return;
+    zoom=Math.min(2.5,Math.max(.6,zoom+(b.dataset.z==='+'?.25:-.25)));draw(token)};
+  load();
+}
 function route(){
   const h=location.hash.replace(/^#\/?/,'').split('/');window.scrollTo(0,0);const isLib=h[0]==='library';
-  if(h[0]==='week')week(h[1]);else if(h[0]==='lesson')lesson(h[1]);else if(h[0]==='search')search(h.slice(1).join('/'));else if(isLib)library();else home();
+  if(h[0]==='week')week(h[1]);else if(h[0]==='lesson')lesson(h[1]);else if(h[0]==='search')search(h.slice(1).join('/'));else if(isLib)library();else if(h[0]==='docs')docsPage();else home();
 }
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())location.hash='#/search/'+encodeURIComponent(e.target.value.trim())});
 window.addEventListener('hashchange',route);route();

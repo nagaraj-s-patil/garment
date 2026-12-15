@@ -35,7 +35,7 @@ function home(){
   <div class="grid big3">
     <a class="card tile" href="${last?'#/lesson/'+last.id:'#/lesson/1-1'}"><span class="ico">📖</span><h3>Read my lessons</h3><p>Tap here to open your notes. Each lesson is short and easy to read.</p><span class="btn">Tap to read →</span></a>
     <a class="card tile" href="catalogue/index.html"><span class="ico">👕</span><h3>See garment styles</h3><p>Tap here to see photos and details of T-shirts, polos, hoodies and more.</p><span class="btn">Tap to see →</span></a>
-    <a class="card tile" href="#/docs"><span class="ico">📑</span><h3>Open 3 PDFs together</h3><p>Tap here to see the Price Catalogue, L Size guide and Yarn Count &amp; GSM notes at once.</p><span class="btn">Tap to open →</span></a>
+    <a class="card tile" href="#/docs"><span class="ico">📑</span><h3>Open 3 PDFs together</h3><p>Tap here to see the Price Catalogue, L Size guide and Knitted Fabric GSM Reference at once.</p><span class="btn">Tap to open →</span></a>
     <a class="card tile" href="#/library"><span class="ico">📁</span><h3>My own files</h3><p>Tap here to keep your own PDFs and pictures, and copy them to share.</p><span class="btn">Tap to open →</span></a>
   </div>
   <h2 class="sec">Weekly notes</h2><div class="grid">${weeks.map(card).join('')}</div>
@@ -226,14 +226,14 @@ async function library(){
 const DOCS=[
  {file:'docs/price-catalogue-2026.pdf',title:'Price Catalogue 2026',note:'Fabrics, GSM, prices and size charts'},
  {file:'docs/l-size-compact.pdf',title:'L Size Guide (3 pages)',note:"Men's L size measurements, grouped by style"},
- {file:'docs/yarn-count-gsm.pdf',title:'Yarn Count & GSM Notes',note:'GSM of each product, and how yarn count works'},
+ {file:'docs/knitted-fabric-gsm-reference.pdf',title:'Knitted Fabric GSM Reference',note:'Yarn count, fabric and GSM chart (from your Week 8 guide)'},
  {file:'docs/l-size-full-detail.pdf',title:'L Size – full detail (23 pages)',note:'Old long version, one style per page'}
 ];
 function docsPage(){
   app.classList.add('wide');
   app.innerHTML=`<div class="crumb"><a href="#/">Home</a> / 3 PDFs together</div>
   <h1 style="font-size:clamp(28px,4.5vw,46px);margin:6px 0 8px">📑 3 PDFs together</h1>
-  <p style="color:var(--mute);max-width:70ch;margin:0 0 18px">Box 1 shows the Price Catalogue, box 2 the L Size Guide, box 3 the Yarn Count &amp; GSM Notes. Use the list at the top of any box to show a different PDF. Scroll inside a box to read. On a phone the boxes sit one under the other.</p>
+  <p style="color:var(--mute);max-width:70ch;margin:0 0 18px">Box 1 shows the Price Catalogue, box 2 the L Size Guide, box 3 the Knitted Fabric GSM Reference. Use the list at the top of any box to show a different PDF. Scroll inside a box to read. On a phone the boxes sit one under the other.</p>
   <div class="duo"><div class="pane" id="paneA"></div><div class="pane" id="paneB"></div><div class="pane" id="paneC"></div></div>`;
   docPane($('paneA'),0);docPane($('paneB'),1);docPane($('paneC'),2);
 }

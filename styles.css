@@ -125,7 +125,7 @@ dialog.pdfdlg::backdrop{background:#000000b8}
 
 /* 2 PDFs side by side */
 .big3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
 .pane{border:1px solid var(--line,#3a3326);border-radius:14px;background:var(--bg2,#17181b);display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:480px;overflow:hidden}
 .phead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--line,#3a3326)}
 .psel{flex:1 1 180px;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius:10px;background:var(--bg3,#222);color:var(--tx,#eee);border:1px solid var(--line,#3a3326)}
@@ -139,3 +139,6 @@ dialog.pdfdlg::backdrop{background:#000000b8}
 .ppg .pnum{position:absolute;right:6px;top:6px;background:#000a;color:#fff;font-size:12px;padding:2px 8px;border-radius:99px}
 .perr{padding:24px;text-align:center}
 @media(max-width:860px){.duo{grid-template-columns:1fr}.pane{height:85vh}}
+
+main.wide{max-width:none;padding:24px 16px 50px}
+.duo{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}

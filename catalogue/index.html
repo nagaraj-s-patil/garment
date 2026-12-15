@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0e10">
+  <title>Garment Style Catalog</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+/* Removed: cart, price boxes, Add to Cart buttons */
+.product-buy,.detail-buy,.cart-top-btn,.cart-overlay,#removedParts{display:none!important}
+</style>
+<script>
+/* Removed: "Colour Options" field from product details */
+document.addEventListener("DOMContentLoaded",function(){
+  var box=document.getElementById("detailBody");if(!box)return;
+  function strip(){box.querySelectorAll(".detail-section").forEach(function(s){var b=s.querySelector("b");if(b&&/colou?r options/i.test(b.textContent))s.remove();});}
+  new MutationObserver(strip).observe(box,{childList:true,subtree:true});strip();
+});
+</script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-mark" href="../index.html" title="Back to Learning Hub" style="text-decoration:none">G</a>
+    <div>
+      <p class="eyebrow">PRODUCT DEVELOPMENT LIBRARY</p>
+      <h1>Garment Style Catalog</h1>
+    </div>
+    <a class="outline-btn" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">← Learning Hub</a>
+    <button id="connectBtn" class="outline-btn connect-btn" type="button" title="Pick the Excel file once. Photo links are then saved straight into it.">📂 Connect Excel</button>
+    <button id="downloadBtn" class="outline-btn" type="button" title="Download a copy of the workbook with all saved photo links">⬇ Download Excel</button>
+    <button id="uploadBtn" class="outline-btn" type="button" title="Open a workbook for viewing only">Load Excel</button>
+    <input id="excelFile" type="file" accept=".xlsx,.xls" hidden>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">BROWSE THE COLLECTION</p>
+        <h2>Explore all garment styles in one product grid.</h2>
+        <p class="muted">Browse, compare and learn about each garment style.</p>
+      </div>
+      <div class="count-box">
+        <span id="totalCount">0</span>
+        <small>ITEMS IN VIEW</small>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Catalog filters">
+      <label class="control">
+        <span>Worksheet / Category</span>
+        <select id="sheetSelect"></select>
+      </label>
+      <label class="control search-control">
+        <span>Search</span>
+        <input id="searchInput" type="search" placeholder="Search style, fabric, design...">
+      </label>
+      <label class="control">
+        <span>Subcategory</span>
+        <select id="subcategorySelect"><option value="">All subcategories</option></select>
+      </label>
+    </section>
+
+    <section class="catalog-area">
+      <div class="catalog-toolbar"><div><h3>All Products</h3><p class="muted">Browse styles like an online shopping website. Open any item to learn more.</p></div><span id="gridCount" class="grid-count">0 products</span></div>
+      <section id="productGrid" class="product-grid" aria-live="polite"></section>
+    </section>
+
+    <footer>
+      <span>GARMENT STYLE CATALOG</span>
+      <span id="fileStatus">Using the workbook included with this website</span>
+    </footer>
+  </main>
+  <div id="detailOverlay" class="detail-overlay" hidden>
+    <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button id="detailCloseBtn" class="detail-close" type="button" aria-label="Close details">×</button>
+      <div id="detailBody" class="detail-body"></div>
+    </section>
+  </div>
+  <div id="removedParts" hidden>
+    <button id="cartOpenBtn" class="cart-top-btn" type="button">🛒 Cart <span id="cartBadge">0</span></button>
+  <div id="cartOverlay" class="cart-overlay" hidden>
+    <section class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <div class="cart-heading"><div><p class="eyebrow">YOUR SELECTION</p><h2 id="cartTitle">Shopping Cart</h2></div><button id="cartCloseBtn" class="cart-close" type="button" aria-label="Close cart">×</button></div>
+      <div id="cartItems" class="cart-items"></div>
+      <div class="cart-summary"><div><span>Total items</span><b id="cartTotalItems">0</b></div><div><span>Estimated total</span><b id="cartTotalPrice">₹0.00</b></div><small>Prices are optional reference values. This catalog does not process payments or orders.</small><button id="clearCartBtn" class="clear-cart-btn" type="button">Clear Cart</button><button id="exportCartBtn" class="export-cart-btn" type="button">Export Cart (CSV)</button></div>
+    </section>
+  </div></div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="catalogue-data.js"></script>
+  <script src="app.js"></script>
+<style>
+.photo-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:-8px 0 22px}
+.photo-bar .pb-label{color:#9a968d;font-size:12px;margin-right:4px}
+.photo-bar button{display:flex;align-items:baseline;gap:8px;background:#1a1c20;color:#ddd5c4;border:1px solid #31353b;border-radius:99px;padding:9px 16px;font:600 13px 'DM Sans',Arial,sans-serif;cursor:pointer}
+.photo-bar button b{font:700 18px 'Bodoni Moda',Georgia,serif;color:#ece6da}
+.photo-bar button small{color:#9a968d;font-size:11px;font-weight:500}
+.photo-bar button[aria-pressed="true"]{border-color:#c8a96b;background:#2a2519}
+.photo-bar button[aria-pressed="true"] b{color:#c8a96b}
+.photo-bar button:focus-visible,.sel-bar button:focus-visible,.dt-del:focus-visible{outline:2px solid #c8a96b;outline-offset:2px}
+.photo-bar #pbRestore{border-style:dashed;color:#c8a96b}
+.photo-bar button[hidden]{display:none}
+.product-card{position:relative}
+.part-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.part-tabs button{flex:1 1 260px;text-align:left;background:#1a1c20;color:#9a968d;border:1px solid #31353b;border-radius:10px;padding:14px 18px;cursor:pointer;font:500 13px/1.4 'DM Sans',Arial,sans-serif}
+.part-tabs button b{display:block;font:700 20px 'Bodoni Moda',Georgia,serif;color:#ece6da;margin-bottom:2px}
+.part-tabs button[aria-pressed="true"]{border-color:#c8a96b;background:#2a2519;color:#ddd5c4}
+.part-tabs button[aria-pressed="true"] b{color:#c8a96b}
+.part-tabs button:focus-visible{outline:2px solid #c8a96b;outline-offset:2px}
+.sel-box{position:absolute;top:10px;left:10px;z-index:3;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:#000000a6;border:1px solid #ffffff40;border-radius:8px;cursor:pointer}
+.sel-box input{width:16px;height:16px;accent-color:#c8a96b;cursor:pointer;margin:0}
+.product-card.is-sel{outline:2px solid #c8a96b}
+.sel-bar{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;display:flex;gap:10px;align-items:center;background:#1a1c20;border:1px solid #c8a96b;border-radius:99px;padding:10px 12px 10px 20px;box-shadow:0 14px 40px #000000aa;font:600 14px 'DM Sans',Arial,sans-serif;color:#ece6da}
+.sel-bar[hidden]{display:none}
+.sel-bar button{border:1px solid #31353b;background:#202328;color:#ddd5c4;border-radius:99px;padding:8px 14px;font:600 13px 'DM Sans',Arial,sans-serif;cursor:pointer}
+.sel-bar .sb-del{background:#b4443a;border-color:#b4443a;color:#fff}
+.dt-del{margin-top:14px;background:none;color:#e07a6f;border:1px solid #6b3a35;border-radius:99px;padding:9px 16px;font:600 13px 'DM Sans',Arial,sans-serif;cursor:pointer}
+.dt-del:hover{background:#2a1a18}
+</style>
+<script>
+/* Photo counts + filter, and DELETE (select items, delete completely from page and Excel) */
+(function(){
+  var PRODUCTS=["T-shirt Styles","Polo Styles","Sweatshirt Styles","Hoodie Styles","Joggers & Shorts"];
+  var OPT_GROUPS=[["Design & decoration",["Colour Patterns","Print Designs","Printing Techniques","Embroidery"]],["Shape & construction",["Neck & Collar","Sleeve Styles","Fit & Shape","Pockets & Construction"]],["Fabric & finishing",["Fabric & GSM","Washing & Finishing"]],["Trims & labels",["Labels & Accessories"]]];
+  var part="products";
+  function groupOf(s){return PRODUCTS.indexOf(s)>-1?"products":"options";}
+  function inPart(r){return groupOf(r.__sheet)===part;}
+  var dlDone=false;
+  var mode="all",sel=new Set(),del=[],busy=Promise.resolve(),LS="garmentDeletedItems";
+  try{del=JSON.parse(localStorage.getItem(LS)||"[]");}catch(e){del=[];}
+  function saveDel(){try{localStorage.setItem(LS,JSON.stringify(del));}catch(e){}}
+  function isDel(r){return del.indexOf(keyOf(r))>-1;}
+  function has(r){return isUrl(photoOf(r,keyOf(r)));}
+  var $$=function(id){return document.getElementById(id);};
+
+  /* ---------- page parts ---------- */
+  var bar=document.createElement("section");bar.className="photo-bar";bar.setAttribute("aria-label","Photo status");
+  bar.innerHTML='<span class="pb-label">Photos</span>'+
+    '<button type="button" data-m="all" aria-pressed="true"><b id="pbAll">0</b> All items</button>'+
+    '<button type="button" data-m="with" aria-pressed="false"><b id="pbWith">0</b> With photo <small id="pbWithS"></small></button>'+
+    '<button type="button" data-m="without" aria-pressed="false"><b id="pbWithout">0</b> No photo <small id="pbWithoutS"></small></button>'+
+    '<button type="button" id="pbRestore" hidden></button>';
+  var anchor=document.querySelector(".controls");anchor.parentNode.insertBefore(bar,anchor.nextSibling);
+  var sb=document.createElement("div");sb.className="sel-bar";sb.hidden=true;
+  sb.innerHTML='<span id="sbCount">0 selected</span><button type="button" id="sbAll">Select all shown</button><button type="button" id="sbClear">Clear</button><button type="button" class="sb-del" id="sbDel">Delete selected</button>';
+  document.body.appendChild(sb);
+
+  function alive(){return allRows.filter(function(r){return !isDel(r);});}
+  function stats(){
+    var everyone=alive(),rows=everyone.filter(inPart),w=rows.filter(has).length;
+    $$("pbAll").textContent=rows.length;$$("pbWith").textContent=w;$$("pbWithout").textContent=rows.length-w;
+    var sheet=$$("sheetSelect").value;
+    if(sheet!=="All"){var s=rows.filter(function(r){return r.__sheet===sheet;}),sw=s.filter(has).length;
+      $$("pbWithS").textContent="(this sheet: "+sw+")";$$("pbWithoutS").textContent="(this sheet: "+(s.length-sw)+")";}
+    else{$$("pbWithS").textContent="";$$("pbWithoutS").textContent="";}
+    var hidden=allRows.length-everyone.length,rb=$$("pbRestore");
+    if($$("ptP")){$$("ptP").textContent=everyone.filter(function(r){return groupOf(r.__sheet)==="products";}).length;$$("ptO").textContent=everyone.filter(function(r){return groupOf(r.__sheet)==="options";}).length;}
+    rb.hidden=!hidden;rb.textContent="Restore "+hidden+" hidden item"+(hidden===1?"":"s");
+  }
+  function selUI(){var n=sel.size;sb.hidden=!n;$$("sbCount").textContent=n+" selected";
+    document.querySelectorAll(".product-card").forEach(function(c){var r=filteredRows[+c.dataset.index];if(!r)return;
+      var on=sel.has(keyOf(r));c.classList.toggle("is-sel",on);var i=c.querySelector(".sel-box input");if(i)i.checked=on;});}
+
+  var baseRender=render;
+  render=function(){
+    filteredRows=filteredRows.filter(function(r){return !isDel(r)&&inPart(r)&&(mode==="all"||(mode==="with"?has(r):!has(r)));});
+    stats();baseRender();
+    document.querySelectorAll(".product-card").forEach(function(c){
+      if(c.querySelector(".sel-box"))return;
+      var l=document.createElement("label");l.className="sel-box";l.title="Select for deleting";
+      l.innerHTML='<input type="checkbox" aria-label="Select this item">';c.insertBefore(l,c.firstChild);});
+    selUI();
+    if(!dlDone&&allRows.length)setTimeout(applyDeepLink,0);
+  };
+
+  /* ---------- remove rows from the .xlsx bytes (keeps formatting, tables, filters, links) ---------- */
+  function shiftRef(ref,d){
+    var cnt=function(n,inc){var c=0;d.forEach(function(x){if(inc?x<=n:x<n)c++;});return c;};
+    return ref.split(" ").map(function(p){
+      var m=p.match(/^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/);if(!m)return p;
+      var a=+m[2];if(!m[3])return d.indexOf(a)>-1?null:m[1]+(a-cnt(a,false));
+      var b=+m[4];return m[1]+(a-cnt(a,false))+":"+m[3]+(b-cnt(b,true));
+    }).filter(Boolean).join(" ");
+  }
+  async function removeRows(buffer,items){
+    if(typeof JSZip==="undefined")throw new Error("JSZip did not load (internet needed)");
+    var zip=await JSZip.loadAsync(buffer);
+    var wbDoc=parseXml(await zip.file("xl/workbook.xml").async("string"));
+    var relDoc=parseXml(await zip.file("xl/_rels/workbook.xml.rels").async("string"));
+    var RNS="http://schemas.openxmlformats.org/officeDocument/2006/relationships",rid={},target={};
+    [].slice.call(wbDoc.getElementsByTagName("sheet")).forEach(function(s){rid[s.getAttribute("name")]=s.getAttribute("r:id")||s.getAttributeNS(RNS,"id");});
+    [].slice.call(relDoc.getElementsByTagName("Relationship")).forEach(function(r){var t=r.getAttribute("Target");target[r.getAttribute("Id")]=t.charAt(0)==="/"?t.slice(1):"xl/"+t.replace(/^\.\//,"");});
+    var by={};items.forEach(function(e){var p=target[rid[e.sheet]];if(!p)throw new Error('Worksheet "'+e.sheet+'" not found in the file');(by[p]=by[p]||[]).push(e.row);});
+    var ser=function(doc){return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(doc).replace(/^\s*<\?xml[^>]*\?>\s*/,"");};
+    for(var path in by){
+      var d=by[path].filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(a,b){return a-b;});
+      var doc=parseXml(await zip.file(path).async("string"));
+      [].slice.call(doc.getElementsByTagName("sheetData")[0].getElementsByTagName("row")).forEach(function(row){
+        var r=+row.getAttribute("r");
+        if(d.indexOf(r)>-1){row.parentNode.removeChild(row);return;}
+        var n=r-d.filter(function(x){return x<r;}).length;
+        if(n!==r){row.setAttribute("r",n);[].slice.call(row.getElementsByTagName("c")).forEach(function(c){c.setAttribute("r",c.getAttribute("r").replace(/\d+$/,n));});}
+      });
+      ["dimension","autoFilter"].forEach(function(t){[].slice.call(doc.getElementsByTagName(t)).forEach(function(e){var v=e.getAttribute("ref");if(v)e.setAttribute("ref",shiftRef(v,d));});});
+      ["hyperlink","mergeCell"].forEach(function(t){[].slice.call(doc.getElementsByTagName(t)).forEach(function(e){var v=shiftRef(e.getAttribute("ref"),d);if(v)e.setAttribute("ref",v);else e.parentNode.removeChild(e);});});
+      zip.file(path,ser(doc));
+      var rp=path.replace(/worksheets\/([^\/]+)$/,"worksheets/_rels/$1.rels"),rf=zip.file(rp);
+      if(rf){var rd=parseXml(await rf.async("string"));
+        for(var rel of [].slice.call(rd.getElementsByTagName("Relationship"))){
+          if(!/\/table$/.test(rel.getAttribute("Type")))continue;
+          var tt=rel.getAttribute("Target"),tp=tt.charAt(0)==="/"?tt.slice(1):tt.replace(/^(\.\.\/)+/,"xl/"),tf=zip.file(tp);if(!tf)continue;
+          var td=parseXml(await tf.async("string"));
+          [td.documentElement].concat([].slice.call(td.getElementsByTagName("autoFilter"))).forEach(function(e){var v=e.getAttribute("ref");if(v)e.setAttribute("ref",shiftRef(v,d));});
+          zip.file(tp,ser(td));}}
+    }
+    return zip.generateAsync({type:"arraybuffer",compression:"DEFLATE",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  }
+
+  /* ---------- delete flow ---------- */
+  function purge(){
+    busy=busy.then(async function(){
+      if(!fileHandle||!wbBuffer)return;
+      var hits=allRows.filter(isDel);if(!hits.length)return;
+      await writeChain;
+      var nb=await removeRows(wbBuffer,hits.map(function(r){return{sheet:r.__sheet,row:r.__row};}));
+      await writeToFile(nb);wbBuffer=nb;
+      var keys=hits.map(keyOf),gone={};hits.forEach(function(r){(gone[r.__sheet]=gone[r.__sheet]||[]).push(r.__row);});
+      allRows=allRows.filter(function(r){return keys.indexOf(keyOf(r))<0;});
+      allRows.forEach(function(r){var g=gone[r.__sheet];if(g)r.__row-=g.filter(function(x){return x<r.__row;}).length;});
+      del=del.filter(function(k){return keys.indexOf(k)<0;});saveDel();
+      refreshSubcategories();rebuild();
+      toast("✓ "+hits.length+" item"+(hits.length===1?"":"s")+" deleted from your Excel file.");
+    }).catch(function(e){toast("Could not delete from Excel: "+(e.message||e),true);});
+    return busy;
+  }
+  async function requestDelete(rows){
+    if(!rows.length)return;
+    var left={};alive().forEach(function(r){left[r.__sheet]=(left[r.__sheet]||0)+1;});
+    rows.forEach(function(r){left[r.__sheet]--;});
+    if(Object.keys(left).some(function(k){return left[k]<1;})){toast("Keep at least one item in every worksheet.",true);return;}
+    var msg=rows.length===1?'Delete "'+titleOf(rows[0])+'"?':"Delete "+rows.length+" selected items?";
+    msg+=fileHandle?"\n\nThey will be removed from your Excel file completely.":"\n\nThey will be removed from this page and from the Excel copy you download.\n(Click Connect Excel to also delete them inside your own file.)";
+    if(!confirm(msg))return;
+    rows.forEach(function(r){var k=keyOf(r);if(del.indexOf(k)<0)del.push(k);sel.delete(k);});saveDel();
+    if(!$("detailOverlay").hidden)closeDetail();
+    rebuild();
+    if(fileHandle)await purge();else toast(rows.length+" item"+(rows.length===1?"":"s")+" deleted from the page. Use Download Excel for a cleaned copy.");
+  }
+
+  /* ---------- events ---------- */
+  bar.addEventListener("click",function(e){
+    if(e.target.closest("#pbRestore")){del=[];saveDel();rebuild();toast("Hidden items restored.");return;}
+    var b=e.target.closest("button[data-m]");if(!b)return;
+    mode=b.dataset.m;bar.querySelectorAll("button[data-m]").forEach(function(x){x.setAttribute("aria-pressed",x===b);});rebuild();
+  });
+  $("productGrid").addEventListener("change",function(e){
+    var i=e.target.closest(".sel-box input");if(!i)return;
+    var r=filteredRows[+i.closest(".product-card").dataset.index];if(!r)return;
+    var k=keyOf(r);if(i.checked)sel.add(k);else sel.delete(k);selUI();
+  });
+  $$("sbAll").onclick=function(){filteredRows.forEach(function(r){sel.add(keyOf(r));});selUI();};
+  $$("sbClear").onclick=function(){sel.clear();selUI();};
+  $$("sbDel").onclick=function(){requestDelete(allRows.filter(function(r){return sel.has(keyOf(r))&&!isDel(r);}));};
+  var box=$$("detailBody");
+  function addDetailBtn(){
+    if(box.querySelector(".dt-del")||!box.firstElementChild)return;
+    var b=document.createElement("button");b.type="button";b.className="dt-del";b.textContent="🗑 Delete this item";
+    b.onclick=function(){var r=filteredRows[detailIndex];if(r)requestDelete([r]);};
+    box.appendChild(b);
+    if(window.__fromLesson){var bk=document.createElement("a");bk.className="dt-del";bk.href="../index.html#/lesson/"+window.__fromLesson;bk.textContent="\u2190 Back to lesson";bk.style.cssText="margin-left:10px;text-decoration:none;display:inline-block;color:#c8a96b;border-color:#5a4a2a";box.appendChild(bk);}
+  }
+  new MutationObserver(addDetailBtn).observe(box,{childList:true});addDetailBtn();
+  /* Connect Excel: connect, then remove any items you already deleted from the file */
+  $("connectBtn").addEventListener("click",async function(e){
+    e.stopImmediatePropagation();
+    await connectExcel();if(fileHandle)await purge();
+  },true);
+  /* Download Excel: cleaned copy without deleted items */
+  $("downloadBtn").addEventListener("click",async function(e){
+    e.stopImmediatePropagation();
+    if(!wbBuffer){toast("Load the workbook first.",true);return;}
+    try{
+      await writeChain;await flushPending();
+      var hits=allRows.filter(isDel),buf=wbBuffer;
+      if(hits.length)buf=await removeRows(wbBuffer,hits.map(function(r){return{sheet:r.__sheet,row:r.__row};}));
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+      a.download=(workbookName||"Garment_Styles_Database.xlsx").replace(/(\.xlsx)?$/i,".xlsx");a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    }catch(err){toast("Could not build the Excel file: "+(err.message||err),true);}
+  },true);
+  /* ---------- partition: garment styles vs options & methods ---------- */
+  var tabs=document.createElement("div");tabs.className="part-tabs";
+  tabs.innerHTML='<button type="button" data-p="products" aria-pressed="true"><b>Garment styles <span id="ptP">0</span></b>Complete garments: T-shirt, polo, sweatshirt, hoodie, joggers and shorts.</button>'+
+    '<button type="button" data-p="options" aria-pressed="false"><b>Options &amp; methods <span id="ptO">0</span></b>Added to any style: neck, sleeve, fit, pocket, fabric, colour, print, embroidery, trims, washing.</button>';
+  anchor.parentNode.insertBefore(tabs,anchor);
+  var sheetsSeen=[];
+  function optHtml(s){return '<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>';}
+  function buildSelect(){
+    var el=$$("sheetSelect"),cur=el.value,list=sheetsSeen.filter(function(s){return groupOf(s)===part;});
+    var html='<option value="All">'+(part==="products"?"All garment styles":"All options &amp; methods")+'</option>';
+    if(part==="products")html+=list.map(optHtml).join("");
+    else OPT_GROUPS.forEach(function(g){var it=list.filter(function(s){return g[1].indexOf(s)>-1;});if(it.length)html+='<optgroup label="'+escapeHtml(g[0])+'">'+it.map(optHtml).join("")+'</optgroup>';});
+    el.innerHTML=html;el.value=list.indexOf(cur)>-1?cur:"All";
+  }
+  function setHeadings(){
+    var P=part==="products",q=function(s){return document.querySelector(s);};
+    q(".intro h2").textContent=P?"Explore the garment styles.":"Options & methods for any garment.";
+    q(".intro p.muted").textContent=P?"Each card is a complete garment style. Sleeve, pocket, print, embroidery, colour and fabric are options you add to any style, so you will find them under Options & methods.":"Mix these with any style: how it is shaped, decorated, made, finished and labelled.";
+    q(".catalog-toolbar h3").textContent=P?"Garment styles":"Options & methods";
+    q(".catalog-toolbar p.muted").textContent=P?"Open any style to see fabric, GSM and construction details.":"Pick a group from the worksheet list, or browse everything.";
+  }
+  var origPop=populateSheets;
+  populateSheets=function(wb){origPop(wb);sheetsSeen=[].slice.call($$("sheetSelect").options).map(function(o){return o.value;}).filter(function(v){return v!=="All";});buildSelect();};
+  tabs.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-p]");if(!b||b.dataset.p===part)return;
+    part=b.dataset.p;sel.clear();
+    tabs.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+    $$("subcategorySelect").value="";buildSelect();setHeadings();refreshSubcategories();rebuild();
+  });
+  /* ---------- deep link from the Learning Hub: #sheet=..  or  #open=sheet~name  (&from=lesson id) ---------- */
+  function hashParams(){var o={};location.hash.replace(/^#/,'').split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)o[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});return o;}
+  function applyDeepLink(){
+    if(dlDone||!allRows.length)return;dlDone=true;
+    var o=hashParams(),sheet=o.sheet,name=null;
+    if(o.open){var a=o.open.split("~");sheet=a[0];name=a[1]||null;}
+    if(o.from){window.__fromLesson=o.from;var back=document.querySelector('a.outline-btn[href="../index.html"]');if(back){back.href="../index.html#/lesson/"+o.from;back.textContent="\u2190 Back to lesson";}}
+    if(!sheet||!allRows.some(function(r){return r.__sheet===sheet;}))return;
+    part=groupOf(sheet);tabs.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.p===part);});
+    buildSelect();$$("sheetSelect").value=sheet;$$("subcategorySelect").value="";setHeadings();refreshSubcategories();rebuild();
+    if(name){var idx=filteredRows.findIndex(function(r){return r.__sheet===sheet&&titleOf(r)===name;});if(idx>-1){openDetail(idx);}}
+  }
+  setHeadings();
+  stats();
+})();
+</script>
+</body>
+</html>

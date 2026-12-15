@@ -158,7 +158,7 @@ async function addFiles(files,cat,note){
     await dbPut({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,kind:pdf?'pdf':'img',mime:f.type,size:f.size,category:cat||'',note:note||'',added:new Date().toISOString(),pages,blob:f,saved:null});added++;
   }
   let msg=`${added} file${added==1?'':'s'} added.`+(skipped?` ${skipped} already in the library.`:'')+(bad?` ${bad} skipped (only PDF and photos).`:'');
-  if(added){try{const n=await syncFolder(false);msg+=n?` Saved to folder "${n}" and Excel list updated.`:' Not saved to a folder yet: click “Connect folder”.'}catch(e){msg+=' Could not save to the folder: '+e.message}}
+
   toast(msg);
 }
 /* --- PDF page viewer --- */
@@ -188,12 +188,12 @@ async function library(){
   const supports='showDirectoryPicker' in window;
   app.innerHTML=`<div class="crumb"><a href="#/">Home</a> / My library</div>
   <div class="eyebrow">Your own files</div><h1 style="font-size:clamp(30px,5vw,52px);margin:6px 0 10px">My library</h1>
-  <p style="color:var(--mute);max-width:64ch;margin:0 0 20px">Add your PDFs and photos here. Click to copy a photo or a PDF page and paste it anywhere. A copy of every file is kept in a folder of your choice, with an Excel list.</p>
+  <p style="color:var(--mute);max-width:64ch;margin:0 0 20px">Add your PDFs and photos here. Click to copy a photo or a PDF page and paste it anywhere. Your files are saved in this browser on this device.</p>
   <div class="libbox" id="drop"><div class="libadd"><label class="btn" for="libFiles">+ Add PDFs or photos</label><input id="libFiles" type="file" accept="application/pdf,image/*" multiple hidden>
     <input id="libCat" list="catl" placeholder="Category (optional)"><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><input id="libNote" placeholder="Note (optional)"></div>
     <div class="libhint">You can also drag files here.</div></div>
-  <div class="libstore"><div><b>Folder:</b> <span id="dirName">${dirName?esc(dirName):'not connected'}</span></div>
-    <div class="acts">${supports?`<button class="btn ghost" id="bConnect">${dirName?'Reconnect folder':'Connect folder'}</button><button class="btn ghost" id="bSave">Save all to folder</button>`:'<span class="empty">Folders need Chrome or Edge.</span>'}<button class="btn ghost" id="bXlsx">Download Excel list</button></div></div>
+  <div class="libstore"><div><b>Saved in this browser</b></div>
+    <div class="acts"><button class="btn ghost" id="bXlsx">Download Excel list</button></div></div>
   <div class="libtools"><input id="libQ" type="search" placeholder="Search library…" aria-label="Search library"><select id="libF"><option value="">All categories</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><span id="libCount" class="empty"></span></div>
   <div id="libGrid" class="libgrid"></div>`;
   const draw=()=>{const q=$('libQ').value.trim().toLowerCase(),f=$('libF').value,L=items.filter(x=>(!f||x.category===f)&&(!q||(x.name+' '+x.note+' '+x.category).toLowerCase().includes(q)));
@@ -210,10 +210,8 @@ async function library(){
     if(b.dataset.a==='copy')copyImage(await toPng(x.blob),x.name.replace(/\.[^.]+$/,''));
     else if(b.dataset.a==='view')viewPdf(x);
     else if(b.dataset.a==='dl')download(x.blob,x.name);
-    else if(b.dataset.a==='del'&&confirm(`Delete "${x.name}" from the library?\n\n(A copy already saved in your folder is not deleted.)`)){await dbDel(id);items=await dbAll();draw();try{await syncFolder(false)}catch(er){}}};
+    else if(b.dataset.a==='del'&&confirm(`Delete "${x.name}" from the library?`)){await dbDel(id);items=await dbAll();draw();try{await syncFolder(false)}catch(er){}}};
   if(supports){
-    $('bConnect').onclick=async()=>{try{const h=await window.showDirectoryPicker({mode:'readwrite'});await metaSet('dir',h);$('dirName').textContent=h.name;$('bConnect').textContent='Reconnect folder';const n=await syncFolder(true);items=await dbAll();draw();toast(n?`Connected. ${items.length} file(s) saved to "${n}" with an Excel list.`:'Connected.')}catch(e){if(e.name!=='AbortError')toast('Could not connect the folder: '+e.message)}};
-    $('bSave').onclick=async()=>{try{const n=await syncFolder(true);items=await dbAll();draw();toast(n?`All files saved to "${n}" and Library_Index.xlsx updated.`:'Click “Connect folder” first.')}catch(e){toast('Could not save: '+e.message)}};
   }
   $('bXlsx').onclick=async()=>{try{download(await buildXlsx(await dbAll()),'Library_Index.xlsx')}catch(e){toast(e.message)}};
 }

@@ -29,10 +29,12 @@ document.addEventListener("DOMContentLoaded",function(){
       <h1>Garment Style Catalog</h1>
     </div>
     <a class="outline-btn" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">← Learning Hub</a>
+    <div hidden>
     <button id="connectBtn" class="outline-btn connect-btn" type="button" title="Pick the Excel file once. Photo links are then saved straight into it.">📂 Connect Excel</button>
     <button id="downloadBtn" class="outline-btn" type="button" title="Download a copy of the workbook with all saved photo links">⬇ Download Excel</button>
     <button id="uploadBtn" class="outline-btn" type="button" title="Open a workbook for viewing only">Load Excel</button>
     <input id="excelFile" type="file" accept=".xlsx,.xls" hidden>
+    </div>
   </header>
 
   <main class="shell">
@@ -241,12 +243,12 @@ document.addEventListener("DOMContentLoaded",function(){
     rows.forEach(function(r){left[r.__sheet]--;});
     if(Object.keys(left).some(function(k){return left[k]<1;})){toast("Keep at least one item in every worksheet.",true);return;}
     var msg=rows.length===1?'Delete "'+titleOf(rows[0])+'"?':"Delete "+rows.length+" selected items?";
-    msg+=fileHandle?"\n\nThey will be removed from your Excel file completely.":"\n\nThey will be removed from this page and from the Excel copy you download.\n(Click Connect Excel to also delete them inside your own file.)";
+    msg+="\n\nThey will be hidden on this page. You can bring them back with the Restore button.";
     if(!confirm(msg))return;
     rows.forEach(function(r){var k=keyOf(r);if(del.indexOf(k)<0)del.push(k);sel.delete(k);});saveDel();
     if(!$("detailOverlay").hidden)closeDetail();
     rebuild();
-    if(fileHandle)await purge();else toast(rows.length+" item"+(rows.length===1?"":"s")+" deleted from the page. Use Download Excel for a cleaned copy.");
+    if(fileHandle)await purge();else toast(rows.length+" item"+(rows.length===1?"":"s")+" removed from this page.");
   }
 
   /* ---------- events ---------- */

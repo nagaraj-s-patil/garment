@@ -200,7 +200,7 @@ function savePhoto(rowIndexInAll,url){
   photoOverrides[key]=url;                      // show it immediately
   localStorage.setItem("garmentPhotoOverrides",JSON.stringify(photoOverrides));
   refreshViews();
-  if(!canWrite){toast("Saved in this browser only (this sheet has no Direct Image URL column).",true);return Promise.resolve();}
+  if(!canWrite){toast("✓ Photo saved in this browser.",true);return Promise.resolve();}
   writeChain=writeChain.then(async()=>{
     try{
       wbBuffer=await patchWorkbook(wbBuffer,[editFor(row,url)]);
@@ -211,7 +211,7 @@ function savePhoto(rowIndexInAll,url){
         localStorage.setItem("garmentPhotoOverrides",JSON.stringify(photoOverrides));
         toast("✓ Saved to Excel file");
       }else{
-        toast(FS_API?"Saved in this page. Click “Connect Excel” to write it into the file.":"Saved in this page. Use “Download Excel” to get the updated file.");
+        toast("✓ Photo saved in this browser.");
       }
     }catch(err){
       toast("Could not write to the Excel file: "+(err.message||err)+". Close the file in Excel and try again. Your link is kept in this browser.",true);
@@ -270,7 +270,7 @@ async function downloadExcel(){
 function updateStatus(){
   $("fileStatus").textContent = fileHandle
     ? `Connected: ${workbookName} · ${allRows.length} items · photo links save directly to this file`
-    : `Loaded: ${workbookName} · ${allRows.length} items · not connected (click Connect Excel to save into the file)`;
+    : `${allRows.length} items loaded`;
   $("connectBtn").textContent = fileHandle ? "✓ Excel connected" : "📂 Connect Excel";
 }
 
@@ -290,7 +290,7 @@ function renderDetail(){
       <div class="detail-img">${isUrl(direct)?`<img src="${escapeHtml(direct)}" alt="${escapeHtml(title)}" onerror="this.parentElement.innerHTML='<div class=&quot;image-empty&quot;>Photo unavailable</div>'">`:'<div class="image-empty"><span>◇</span><b>No photo yet</b></div>'}</div>
       <div class="detail-photo"><label for="detailPhotoUrl">Photo link</label>
         <div class="row"><input id="detailPhotoUrl" type="url" placeholder="Paste direct image URL (https://...)" value="${escapeHtml(direct)}"><button id="detailSavePhoto" type="button">Save photo</button></div>
-        <small>${fileHandle?"Saved straight into your Excel file (Direct Image URL column).":"Not connected to Excel yet. Click “Connect Excel” at the top so links save into the file."}</small></div>
+        <small>${fileHandle?"Saved straight into your Excel file (Direct Image URL column).":"Saved in this browser on this device."}</small></div>
     </div>
     <div class="detail-info">
       <span class="product-category">${escapeHtml(clean(r["Category"])||r.__sheet)}</span>
@@ -432,8 +432,8 @@ async function start(){
     loadWorkbook(await response.arrayBuffer(),"Garment_Styles_Designs_Accessories_Database.xlsx");
   }catch(e){
     if(window.CATALOGUE_B64){try{const bin=atob(window.CATALOGUE_B64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);loadWorkbook(u.buffer,"Garment_Styles_Designs_Accessories_Database.xlsx");return;}catch(_){}}
-    $("productGrid").innerHTML="<div class=\"no-products\"><b>Connect your Excel workbook</b><p>Click “Connect Excel” and choose the supplied .xlsx file. Photo links will then save straight into it.</p></div>";
-    $("fileStatus").textContent="Excel not auto-loaded. Click Connect Excel.";
+    $("productGrid").innerHTML="<div class=\"no-products\"><b>Catalogue could not load</b><p>Please refresh the page. If it still fails, check your internet connection.</p></div>";
+    $("fileStatus").textContent="Catalogue not loaded.";
   }
 }
 start();

@@ -283,13 +283,13 @@ async function fabSha(t){const d=await crypto.subtle.digest('SHA-256',new TextEn
 function fabLockScreen(){
   app.innerHTML=`<div class="crumb"><a href="#/">Home</a> / Fabric inventory</div>
   <form id="fabL" class="lockcard"><div class="lockico" aria-hidden="true">🔒</div><h1>Fabric inventory</h1><p>Enter the password to view this page.</p>
-  <label for="fabP">Password</label><div class="lockrow"><input id="fabP" type="password" autocomplete="current-password" required><button type="button" id="fabEye" aria-pressed="false">Show</button></div>
+  <label for="fabP">Password</label><div class="lockrow"><input id="fabP" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" required><button type="button" id="fabEye" aria-pressed="false">Show</button></div>
   <div id="fabE" class="lockerr" role="alert"></div><button class="btn">Unlock</button></form>`;
   const p=$('fabP');p.focus();
   $('fabEye').onclick=()=>{const show=p.type==='password';p.type=show?'text':'password';$('fabEye').textContent=show?'Hide':'Show';$('fabEye').setAttribute('aria-pressed',show)};
   p.oninput=()=>$('fabE').textContent='';
   $('fabL').onsubmit=async e=>{e.preventDefault();
-    if(await fabSha(p.value)===FAB_HASH){fabRemember(FAB_HASH);fabUnlockedNow=true;if(location.hash.startsWith('#/fabrics'))fabricsPage()}
+    if(await fabSha(p.value.trim().toLowerCase())===FAB_HASH){fabRemember(FAB_HASH);fabUnlockedNow=true;if(location.hash.startsWith('#/fabrics'))fabricsPage()}
     else{$('fabE').textContent='Incorrect password. Please try again.';p.select()}};
 }
 let fabUnlockedNow=false;

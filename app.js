@@ -36,6 +36,7 @@ function home(){
     <a class="card tile" href="${last?'#/lesson/'+last.id:'#/lesson/1-1'}"><span class="ico">📖</span><h3>Read my lessons</h3><p>Tap here to open your notes. Each lesson is short and easy to read.</p><span class="btn">Tap to read →</span></a>
     <a class="card tile" href="catalogue/index.html"><span class="ico">👕</span><h3>See garment styles</h3><p>Tap here to see photos and details of T-shirts, polos, hoodies and more.</p><span class="btn">Tap to see →</span></a>
     <a class="card tile" href="#/docs"><span class="ico">📑</span><h3>Open 3 PDFs together</h3><p>Tap here to see the Price Catalogue, L Size guide and Knitted Fabric GSM Reference at once.</p><span class="btn">Tap to open →</span></a>
+    <a class="card tile" href="#/fabrics"><span class="ico">🧵</span><h3>Fabric inventory</h3><p>Tap here to see every fabric we keep, with GSM, type and use, in a table.</p><span class="btn">Tap to open →</span></a>
     <a class="card tile" href="#/library"><span class="ico">📁</span><h3>My own files</h3><p>Tap here to keep your own PDFs and pictures, and copy them to share.</p><span class="btn">Tap to open →</span></a>
   </div>
   <h2 class="sec">Weekly notes</h2><div class="grid">${weeks.map(card).join('')}</div>
@@ -268,9 +269,47 @@ function docPane(root,start){
     zoom=Math.min(2.5,Math.max(.6,zoom+(b.dataset.z==='+'?.25:-.25)));draw(token)};
   load();
 }
+
+/* ================= FABRIC INVENTORY (reads data/Fabric_Inventory.xlsx) ================= */
+let _xl=null;
+function getXlsx(){return _xl||(_xl=new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src=new URL('lib/xlsx.mini.min.js',document.baseURI).href;s.onload=()=>res(window.XLSX);s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s)}))}
+function fabGsm(v){return String(v==null?'':v).trim().replace(/(\d)\s*(?:-|–|to)\s*(?=\d)/gi,'$1–')}
+function fabStatusCls(s){s=String(s).toLowerCase();return /out|no stock|sold/.test(s)?'bad':/low|limited|few/.test(s)?'mid':s?'ok':''}
+async function fabricsPage(){
+  app.classList.add('wide');
+  app.innerHTML=`<div class="crumb"><a href="#/">Home</a> / Fabric inventory</div>
+  <h1 style="font-size:clamp(28px,4.5vw,46px);margin:6px 0 8px">🧵 Fabric inventory</h1>
+  <p style="color:var(--mute);max-width:70ch;margin:0 0 16px">All the knitted fabrics we keep, with composition, knitting type, GSM and use. Type in the search box, or pick a type, to find a fabric quickly.</p>
+  <div id="fabBox"><p>Loading fabric list…</p></div>`;
+  const box=$('fabBox');let rows=[];
+  try{
+    const X=await getXlsx();
+    const r=await fetch('data/Fabric_Inventory.xlsx?v='+Date.now());if(!r.ok)throw new Error('http '+r.status);
+    const wb=X.read(await r.arrayBuffer(),{type:'array'});
+    const ws=wb.Sheets['Fabric Details']||wb.Sheets[wb.SheetNames[0]];
+    const grid=X.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
+    const hi=grid.findIndex(g=>String(g[0]).trim().toLowerCase()==='fabric id');
+    if(hi<0)throw new Error('header');
+    rows=grid.slice(hi+1).map(g=>({id:String(g[0]).trim(),name:String(g[1]).trim(),type:String(g[2]).trim(),gsm:fabGsm(g[3]),note:String(g[4]).trim(),status:String(g[5]).trim()})).filter(x=>x.name||x.type||x.gsm||x.note||x.status);
+  }catch(e){box.innerHTML=`<div class="perr"><b>The fabric list could not load.</b><br>Please refresh the page. If it still fails, check your internet connection.</div>`;return}
+  if(!rows.length){box.innerHTML='<div class="perr"><b>No fabrics in the list yet.</b></div>';return}
+  const uniq=k=>[...new Set(rows.map(r=>r[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  box.innerHTML=`<div class="fabtools"><input id="fabQ" type="search" placeholder="Search fabric, type, GSM or use…" aria-label="Search fabrics">
+    <select id="fabT" aria-label="Knitting type"><option value="">All knitting types</option>${uniq('type').map(t=>`<option>${esc(t)}</option>`).join('')}</select>
+    <select id="fabS" aria-label="Status"><option value="">All status</option>${uniq('status').map(t=>`<option>${esc(t)}</option>`).join('')}</select>
+    <span id="fabN" class="pinfo"></span></div>
+    <div class="fabwrap"><table class="fabtbl"><thead><tr><th>ID</th><th>Fabric / Composition</th><th>Knitting type</th><th>GSM</th><th>Used for</th><th>Status</th></tr></thead><tbody id="fabB"></tbody></table></div>`;
+  const draw=()=>{
+    const q=$('fabQ').value.trim().toLowerCase(),t=$('fabT').value,s=$('fabS').value;
+    const list=rows.filter(r=>(!t||r.type===t)&&(!s||r.status===s)&&(!q||[r.id,r.name,r.type,r.gsm,r.note,r.status].join(' ').toLowerCase().includes(q)));
+    $('fabN').textContent=list.length+' of '+rows.length+' fabrics';
+    $('fabB').innerHTML=list.length?list.map(r=>`<tr><td data-l="ID">${esc(r.id)}</td><td data-l="Fabric" class="fn">${esc(r.name)}</td><td data-l="Knitting type">${esc(r.type)}</td><td data-l="GSM" class="fg">${esc(r.gsm)}</td><td data-l="Used for" class="fu">${esc(r.note)}</td><td data-l="Status"><span class="fst ${fabStatusCls(r.status)}">${esc(r.status||'–')}</span></td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:24px">Nothing matches. Clear the search or the filters.</td></tr>';
+  };
+  ['fabQ','fabT','fabS'].forEach(i=>$(i).addEventListener('input',draw));draw();
+}
 function route(){
   const h=location.hash.replace(/^#\/?/,'').split('/');window.scrollTo(0,0);app.classList.remove('wide');const isLib=h[0]==='library';
-  if(h[0]==='week')week(h[1]);else if(h[0]==='lesson')lesson(h[1]);else if(h[0]==='search')search(h.slice(1).join('/'));else if(isLib)library();else if(h[0]==='docs')docsPage();else home();
+  if(h[0]==='week')week(h[1]);else if(h[0]==='lesson')lesson(h[1]);else if(h[0]==='search')search(h.slice(1).join('/'));else if(isLib)library();else if(h[0]==='docs')docsPage();else if(h[0]==='fabrics')fabricsPage();else home();
 }
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())location.hash='#/search/'+encodeURIComponent(e.target.value.trim())});
 window.addEventListener('hashchange',route);route();

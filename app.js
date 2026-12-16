@@ -275,12 +275,33 @@ let _xl=null;
 function getXlsx(){return _xl||(_xl=new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src=new URL('lib/xlsx.mini.min.js',document.baseURI).href;s.onload=()=>res(window.XLSX);s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s)}))}
 function fabGsm(v){return String(v==null?'':v).trim().replace(/(\d)\s*(?:-|–|to)\s*(?=\d)/gi,'$1–')}
 function fabStatusCls(s){s=String(s).toLowerCase();return /out|no stock|sold/.test(s)?'bad':/low|limited|few/.test(s)?'mid':s?'ok':''}
+/* Screen lock only: the Excel file itself stays public. */
+const FAB_HASH='e9fb29b25c21a5b9bea3f2d021424e1bbef07f18443b1d25ccfa6cd10a5e6039';
+const fabUnlocked=()=>{try{return sessionStorage.getItem('glh-fab')===FAB_HASH}catch(e){return false}};
+const fabRemember=v=>{try{v?sessionStorage.setItem('glh-fab',v):sessionStorage.removeItem('glh-fab')}catch(e){}};
+async function fabSha(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function fabLockScreen(){
+  app.innerHTML=`<div class="crumb"><a href="#/">Home</a> / Fabric inventory</div>
+  <form id="fabL" class="lockcard"><div class="lockico" aria-hidden="true">🔒</div><h1>Fabric inventory</h1><p>Enter the password to view this page.</p>
+  <label for="fabP">Password</label><div class="lockrow"><input id="fabP" type="password" autocomplete="current-password" required><button type="button" id="fabEye" aria-pressed="false">Show</button></div>
+  <div id="fabE" class="lockerr" role="alert"></div><button class="btn">Unlock</button></form>`;
+  const p=$('fabP');p.focus();
+  $('fabEye').onclick=()=>{const show=p.type==='password';p.type=show?'text':'password';$('fabEye').textContent=show?'Hide':'Show';$('fabEye').setAttribute('aria-pressed',show)};
+  p.oninput=()=>$('fabE').textContent='';
+  $('fabL').onsubmit=async e=>{e.preventDefault();
+    if(await fabSha(p.value)===FAB_HASH){fabRemember(FAB_HASH);fabUnlockedNow=true;if(location.hash.startsWith('#/fabrics'))fabricsPage()}
+    else{$('fabE').textContent='Incorrect password. Please try again.';p.select()}};
+}
+let fabUnlockedNow=false;
 async function fabricsPage(){
+  if(!fabUnlockedNow&&!fabUnlocked()){app.classList.remove('wide');fabLockScreen();return}
   app.classList.add('wide');
   app.innerHTML=`<div class="crumb"><a href="#/">Home</a> / Fabric inventory</div>
   <h1 style="font-size:clamp(28px,4.5vw,46px);margin:6px 0 8px">🧵 Fabric inventory</h1>
   <p style="color:var(--mute);max-width:70ch;margin:0 0 16px">All the knitted fabrics we keep, with composition, knitting type, GSM and use. Type in the search box, or pick a type, to find a fabric quickly.</p>
+  <p><button id="fabOut" class="btn ghost">🔒 Lock page</button></p>
   <div id="fabBox"><p>Loading fabric list…</p></div>`;
+  $('fabOut').onclick=()=>{fabUnlockedNow=false;fabRemember('');app.classList.remove('wide');fabLockScreen()};
   const box=$('fabBox');let rows=[];
   try{
     const X=await getXlsx();

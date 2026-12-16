@@ -158,3 +158,14 @@ main.wide{max-width:none;padding:24px 16px 50px}
 @media(max-width:700px){.fabtbl thead{display:none}.fabtbl,.fabtbl tbody,.fabtbl tr,.fabtbl td{display:block;width:100%}
 .fabtbl tr{border-top:1px solid var(--line,#3a3326);padding:8px 4px}.fabtbl td{border:0;padding:5px 12px}
 .fabtbl td::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute,#999)}}
+
+/* fabric lock screen */
+.lockcard{max-width:380px;margin:48px auto;padding:32px 28px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;text-align:center}
+.lockcard h1{font-size:26px;margin:8px 0 6px}.lockcard p{color:var(--mute);margin:0 0 22px}
+.lockico{font-size:34px}.lockcard label{display:block;text-align:left;font-size:13px;color:var(--mute);margin-bottom:6px}
+.lockrow{display:flex;border:1px solid var(--line);border-radius:10px;background:var(--bg3);overflow:hidden}
+.lockrow:focus-within{border-color:var(--ac)}
+.lockrow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px;background:none;border:0;outline:0;color:var(--tx)}
+.lockrow button{background:none;border:0;color:var(--ac);font:inherit;font-size:13px;padding:0 14px;cursor:pointer}
+.lockerr{min-height:22px;margin:8px 0;font-size:13px;color:#e58b7f;text-align:left}
+.lockcard .btn{width:100%}

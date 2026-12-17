@@ -71,7 +71,7 @@ function lesson(id){
   <div class="tabs"><button data-v="n" aria-pressed="true">Notes</button><button data-v="p" aria-pressed="false">Original pages</button><button id="mark" style="margin-left:auto"></button></div>
   ${t.gsmFilter?'<div class="gsmbar"><span>Our factory range: <b>180 GSM and above</b>. Lighter fabrics are hidden because we do not make them.</span><button id="gsmT" class="btn ghost"></button></div>':''}<div id="hint" class="hint"></div><div id="body">${notes(t)}</div>
   <div class="nav2">${prev?`<a class="btn ghost" href="#/lesson/${prev.id}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="#/lesson/${next.id}">${esc(next.title)} →</a>`:`<a class="btn ghost" href="#/">Back to home</a>`}</div></div>`;
-  const hint=()=>{$('hint').textContent=app.querySelector('#body .plink')?'Tip: gold underlined words open that product in the style catalogue.':''};hint();
+  const hint=()=>{$('hint').textContent=app.querySelector('#body .plink')?'Tip: blue underlined words open that product in the style catalogue.':''};hint();
   if(t.gsmFilter){const gb=$('gsmT'),pg=()=>{gb.textContent=gsmAll?'Hide below 180 GSM':'Show all GSM (reference)'};pg();gb.onclick=()=>{gsmAll=!gsmAll;pg();$('body').innerHTML=notes(t)}}
   const mk=$('mark'),paint=()=>{mk.textContent=done.has(id)?'✓ Revised':'Mark as revised';mk.className=done.has(id)?'btn done':'btn ghost'};paint();
   mk.onclick=()=>{done.has(id)?done.delete(id):done.add(id);save();paint()};

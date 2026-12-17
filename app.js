@@ -317,14 +317,15 @@ async function fabricsPage(){
   const uniq=k=>[...new Set(rows.map(r=>r[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   box.innerHTML=`<div class="fabtools"><input id="fabQ" type="search" placeholder="Search fabric, type, GSM or use…" aria-label="Search fabrics">
     <select id="fabT" aria-label="Knitting type"><option value="">All knitting types</option>${uniq('type').map(t=>`<option>${esc(t)}</option>`).join('')}</select>
-    <select id="fabS" aria-label="Status"><option value="">All status</option>${uniq('status').map(t=>`<option>${esc(t)}</option>`).join('')}</select>
+    <select id="fabS" aria-label="Status"><option value="">All stock</option>${uniq('status').map(t=>`<option>${esc(t)}</option>`).join('')}</select>
     <span id="fabN" class="pinfo"></span></div>
-    <div class="fabwrap"><table class="fabtbl"><thead><tr><th>ID</th><th>Fabric / Composition</th><th>Knitting type</th><th>GSM</th><th>Used for</th><th>Status</th></tr></thead><tbody id="fabB"></tbody></table></div>`;
+    <p class="pinfo">On a phone, swipe the table sideways to see Note and Stock.</p>
+    <div class="fabwrap"><table class="fabtbl"><thead><tr><th>ID</th><th>Fabric / Composition</th><th>Knitting type</th><th>GSM</th><th>Note</th><th>Stock</th></tr></thead><tbody id="fabB"></tbody></table></div>`;
   const draw=()=>{
     const q=$('fabQ').value.trim().toLowerCase(),t=$('fabT').value,s=$('fabS').value;
     const list=rows.filter(r=>(!t||r.type===t)&&(!s||r.status===s)&&(!q||[r.id,r.name,r.type,r.gsm,r.note,r.status].join(' ').toLowerCase().includes(q)));
     $('fabN').textContent=list.length+' of '+rows.length+' fabrics';
-    $('fabB').innerHTML=list.length?list.map(r=>`<tr><td data-l="ID">${esc(r.id)}</td><td data-l="Fabric" class="fn">${esc(r.name)}</td><td data-l="Knitting type">${esc(r.type)}</td><td data-l="GSM" class="fg">${esc(r.gsm)}</td><td data-l="Used for" class="fu">${esc(r.note)}</td><td data-l="Status"><span class="fst ${fabStatusCls(r.status)}">${esc(r.status||'–')}</span></td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:24px">Nothing matches. Clear the search or the filters.</td></tr>';
+    $('fabB').innerHTML=list.length?list.map(r=>`<tr><td data-l="ID">${esc(r.id)}</td><td data-l="Fabric" class="fn">${esc(r.name)}</td><td data-l="Knitting type">${esc(r.type)}</td><td data-l="GSM" class="fg">${esc(r.gsm)}</td><td data-l="Note" class="fu">${esc(r.note)}</td><td data-l="Stock"><span class="fst ${fabStatusCls(r.status)}">${esc(r.status||'–')}</span></td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;padding:24px">Nothing matches. Clear the search or the filters.</td></tr>';
   };
   ['fabQ','fabT','fabS'].forEach(i=>$(i).addEventListener('input',draw));draw();
 }

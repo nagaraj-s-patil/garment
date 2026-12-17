@@ -155,9 +155,10 @@ main.wide{max-width:none;padding:24px 16px 50px}
 .fabtbl .fn{font-weight:700}.fabtbl .fg{white-space:nowrap;font-weight:700}.fabtbl .fu{max-width:46ch;color:var(--mute,#aaa)}
 .fst{display:inline-block;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:700;background:#8883;white-space:nowrap}
 .fst.ok{background:#1f8a5b33;color:#5fd69b}.fst.mid{background:#d9a23a33;color:#f0c261}.fst.bad{background:#d9483a33;color:#ff8f84}
-@media(max-width:700px){.fabtbl thead{display:none}.fabtbl,.fabtbl tbody,.fabtbl tr,.fabtbl td{display:block;width:100%}
-.fabtbl tr{border-top:1px solid var(--line,#3a3326);padding:8px 4px}.fabtbl td{border:0;padding:5px 12px}
-.fabtbl td::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute,#999)}}
+.fabtbl th,.fabtbl td{border-right:1px solid var(--line)}
+.fabtbl .fu{min-width:220px}
+@media(max-width:700px){.fabtbl{font-size:13px}.fabtbl th,.fabtbl td{padding:9px 8px}.fabtbl th{font-size:11px}
+.fabtbl th:first-child,.fabtbl td:first-child{position:sticky;left:0;background:var(--bg2);white-space:nowrap;z-index:1}}
 
 /* fabric lock screen */
 .lockcard{max-width:380px;margin:48px auto;padding:32px 28px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;text-align:center}

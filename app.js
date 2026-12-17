@@ -26,19 +26,14 @@ function lk(text,tid,seen){
 function home(){
   const last=topics.find(t=>t.id===getLast()),weeks=W.filter(w=>w.kind!=='guide'),guides=W.filter(w=>w.kind==='guide');
   const card=w=>`<a class="card" href="#/week/${w.num}"><div class="no">${String(w.num).padStart(2,'0')}</div><div class="eyebrow">${lab(w)}</div><h3>${esc(w.title)}</h3><p>${w.topics.length} lesson${w.topics.length>1?'s':''} · ${w.pages} pages</p><div class="bar"><i style="width:${pct(w)}%"></i></div><div class="meta"><span>${w.topics.filter(t=>done.has(t.id)).length} of ${w.topics.length} revised</span><span>${pct(w)}%</span></div></a>`;
-  app.innerHTML=`<section class="hero"><div class="eyebrow">Your internship notes, ready to revise</div>
-  <h1>Learn the garment industry, step by step.</h1>
-  <p>Your weekly notes and guides, split into short lessons. Read the notes, look at the original pages, and tick each lesson when you have revised it. Gold underlined words open that product in the catalogue.</p>
-  ${last?`<a class="btn" href="#/lesson/${last.id}">Continue: ${esc(last.title)}</a>`:`<a class="btn" href="#/lesson/1-1">Start with Week 1</a>`}</section>
-  <div class="stats"><div class="stat"><b>${W.length}</b><span>Parts</span></div><div class="stat"><b>${topics.length}</b><span>Lessons</span></div><div class="stat"><b>${nPages}</b><span>Original pages</span></div><div class="stat"><b>${Math.round(100*done.size/topics.length)}%</b><span>Revised so far</span></div></div>
-  <h2 class="sec">What do you want to do?</h2>
-  <div class="grid big3">
-    <a class="card tile" href="${last?'#/lesson/'+last.id:'#/lesson/1-1'}"><span class="ico">📖</span><h3>Read my lessons</h3><p>Tap here to open your notes. Each lesson is short and easy to read.</p><span class="btn">Tap to read →</span></a>
-    <a class="card tile" href="catalogue/index.html"><span class="ico">👕</span><h3>See garment styles</h3><p>Tap here to see photos and details of T-shirts, polos, hoodies and more.</p><span class="btn">Tap to see →</span></a>
-    <a class="card tile" href="#/docs"><span class="ico">📑</span><h3>Open 3 PDFs together</h3><p>Tap here to see the Price Catalogue, L Size guide and Knitted Fabric GSM Reference at once.</p><span class="btn">Tap to open →</span></a>
-    <a class="card tile" href="#/fabrics"><span class="ico">🧵</span><h3>Fabric inventory</h3><p>Tap here to see every fabric we keep, with GSM, type and use, in a table.</p><span class="btn">Tap to open →</span></a>
-    <a class="card tile" href="#/library"><span class="ico">📁</span><h3>My own files</h3><p>Tap here to keep your own PDFs and pictures, and copy them to share.</p><span class="btn">Tap to open →</span></a>
-  </div>
+  const p=Math.round(100*done.size/topics.length),go='#/lesson/'+(last?last.id:'1-1');
+  const tile=(c,href,ico,t,s)=>`<a class="qa ${c}" href="${href}"><span aria-hidden="true">${ico}</span><b>${t}</b><small>${s}</small></a>`;
+  app.innerHTML=`<section class="prog"><div class="eyebrow">Your progress</div>
+  <div class="progrow"><b>${p}%</b><span>${done.size} of ${topics.length} lessons revised</span></div>
+  <div class="bar"><i style="width:${p}%"></i></div></section>
+  <a class="cont" href="${go}"><span><small>${last?'Continue learning':'Start learning'}</small><b>${esc(last?last.title:topics[0].title)}</b></span><span class="btn">${last?'Continue':'Start'} →</span></a>
+  <h2 class="sec">Quick access</h2>
+  <div class="qagrid">${tile('o','#/library','📁','My files','PDFs and pictures')}${tile('b',go,'📖','Lessons','Read your notes')}${tile('g','#/fabrics','🧵','Fabrics','Inventory table 🔒')}${tile('v','catalogue/index.html','👕','Catalogue','Garment styles')}${tile('b wide','#/docs','📑','Open 3 PDFs together','Price catalogue, L size, GSM chart')}</div>
   <h2 class="sec">Weekly notes</h2><div class="grid">${weeks.map(card).join('')}</div>
   <h2 class="sec">Guides &amp; reference</h2><div class="grid">${guides.map(card).join('')}</div>`;
 }
@@ -334,5 +329,9 @@ function route(){
   if(h[0]==='week')week(h[1]);else if(h[0]==='lesson')lesson(h[1]);else if(h[0]==='search')search(h.slice(1).join('/'));else if(isLib)library();else if(h[0]==='docs')docsPage();else if(h[0]==='fabrics')fabricsPage();else home();
 }
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())location.hash='#/search/'+encodeURIComponent(e.target.value.trim())});
-window.addEventListener('hashchange',route);route();
+/* bottom menu (phones) */
+function tabs(){const h=location.hash.split('/')[1]||'',on=['week','lesson'].includes(h)?'learn':h==='fabrics'?'fabrics':h==='library'||h==='docs'?'library':h?'':'home';
+  $('tabs').querySelectorAll('a').forEach(a=>{const y=a.dataset.t===on;a.classList.toggle('on',y);y?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
+$('tabs').querySelector('[data-t=learn]').addEventListener('click',e=>{e.currentTarget.href='#/lesson/'+(topics.some(t=>t.id===getLast())?getLast():'1-1')});
+window.addEventListener('hashchange',()=>{route();tabs()});route();tabs();
 })();

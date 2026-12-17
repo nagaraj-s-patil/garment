@@ -33,7 +33,7 @@ function home(){
   <div class="bar"><i style="width:${p}%"></i></div></section>
   <a class="cont" href="${go}"><span><small>${last?'Continue learning':'Start learning'}</small><b>${esc(last?last.title:topics[0].title)}</b></span><span class="btn">${last?'Continue':'Start'} →</span></a>
   <h2 class="sec">Quick access</h2>
-  <div class="qagrid">${tile('o','#/library','📁','My files','PDFs and pictures')}${tile('b',go,'📖','Lessons','Read your notes')}${tile('g','#/fabrics','🧵','Fabrics','Inventory table 🔒')}${tile('v','catalogue/index.html','👕','Catalogue','Garment styles')}${tile('b wide','#/docs','📑','Open 3 PDFs together','Price catalogue, L size, GSM chart')}</div>
+  <div class="qagrid">${tile('o','#/library','📁','My files','PDFs and pictures')}${tile('b',go,'📖','Lessons','Read your notes')}${tile('g','#/fabrics','🧵','Fabrics','Inventory table 🔒')}${tile('v','catalogue/index.html','👕','Catalogue','Garment styles')}${tile('b wide','#/course','📚','Brand course','Day-by-day chapters, mark as read')}${tile('b wide','#/docs','📑','Open 3 PDFs together','Price catalogue, L size, GSM chart')}</div>
   <h2 class="sec">Weekly notes</h2><div class="grid">${weeks.map(card).join('')}</div>
   <h2 class="sec">Guides &amp; reference</h2><div class="grid">${guides.map(card).join('')}</div>`;
 }
@@ -326,11 +326,11 @@ async function fabricsPage(){
 }
 function route(){
   const h=location.hash.replace(/^#\/?/,'').split('/');window.scrollTo(0,0);app.classList.remove('wide');const isLib=h[0]==='library';
-  if(h[0]==='week')week(h[1]);else if(h[0]==='lesson')lesson(h[1]);else if(h[0]==='search')search(h.slice(1).join('/'));else if(isLib)library();else if(h[0]==='docs')docsPage();else if(h[0]==='fabrics')fabricsPage();else home();
+  if(h[0]==='week')week(h[1]);else if(h[0]==='lesson')lesson(h[1]);else if(h[0]==='search')search(h.slice(1).join('/'));else if(isLib)library();else if(h[0]==='docs')docsPage();else if(h[0]==='fabrics')fabricsPage();else if(h[0]==='course')coursePage(app,h[1]);else home();
 }
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())location.hash='#/search/'+encodeURIComponent(e.target.value.trim())});
 /* bottom menu (phones) */
-function tabs(){const h=location.hash.split('/')[1]||'',on=['week','lesson'].includes(h)?'learn':h==='fabrics'?'fabrics':h==='library'||h==='docs'?'library':h?'':'home';
+function tabs(){const h=location.hash.split('/')[1]||'',on=['week','lesson','course'].includes(h)?'learn':h==='fabrics'?'fabrics':h==='library'||h==='docs'?'library':h?'':'home';
   $('tabs').querySelectorAll('a').forEach(a=>{const y=a.dataset.t===on;a.classList.toggle('on',y);y?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})}
 $('tabs').querySelector('[data-t=learn]').addEventListener('click',e=>{e.currentTarget.href='#/lesson/'+(topics.some(t=>t.id===getLast())?getLast():'1-1')});
 window.addEventListener('hashchange',()=>{route();tabs()});route();tabs();

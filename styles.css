@@ -188,3 +188,10 @@ body{padding-bottom:70px}.toast{bottom:84px}main{padding-top:20px}}
 
 /* light theme: plain white tiles */
 .qa,.qa.o,.qa.b,.qa.g,.qa.v{--c:#dde1e8;background:#fff}
+/* course reader */
+.cgrp{background:#fff;border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+.cgrp summary{padding:14px 16px;font-weight:700;cursor:pointer}.cgrp summary small{float:right;color:var(--mute);font-weight:500}
+.cgrp a{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--line);text-decoration:none}
+.cgrp a b{min-width:24px;color:var(--ac)}.cgrp a span{flex:1}.cgrp a i{font-style:normal;color:#17704a;font-weight:700}.cgrp a.rd span{color:var(--mute)}
+.ctext{line-height:1.7;overflow-wrap:anywhere}.ctext h3{margin:22px 0 6px;font-size:18px}
+.cnav{display:flex;justify-content:space-between;gap:10px}

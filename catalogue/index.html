@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d0e10">
   <title>Garment Style Catalog</title>
-  <link rel="stylesheet" href="styles.css?v=1797404807">
+  <link rel="stylesheet" href="styles.css?v=1797500400">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
@@ -91,8 +91,8 @@ document.addEventListener("DOMContentLoaded",function(){
     </section>
   </div></div>
   <div id="toast" class="toast" hidden></div>
-  <script src="catalogue-data.js?v=1797404807"></script>
-  <script src="app.js?v=1797404807"></script>
+  <script src="catalogue-data.js?v=1797500400"></script>
+  <script src="app.js?v=1797500400"></script>
 <style>
 .photo-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:-8px 0 22px}
 .photo-bar .pb-label{color:#9a968d;font-size:12px;margin-right:4px}
@@ -120,15 +120,43 @@ document.addEventListener("DOMContentLoaded",function(){
 .sel-bar .sb-del{background:#b4443a;border-color:#b4443a;color:#fff}
 .dt-del{margin-top:14px;background:none;color:#e07a6f;border:1px solid #6b3a35;border-radius:99px;padding:9px 16px;font:600 13px 'DM Sans',Arial,sans-serif;cursor:pointer}
 .dt-del:hover{background:#2a1a18}
+.controls{grid-template-columns:1fr}.controls .control:not(.search-control){display:none}
+.sec-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.sec-tabs button{background:#1a1c20;color:#ddd5c4;border:1px solid #31353b;border-radius:99px;padding:10px 14px;font:600 13px 'DM Sans',Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.sec-tabs button small{color:#9a968d;margin-left:4px}
+.sec-tabs button[aria-pressed="true"]{border-color:#c8a96b;background:#2a2519;color:#c8a96b}
+.sec-tabs button:focus-visible{outline:2px solid #c8a96b;outline-offset:2px}
+.sec-head{grid-column:1/-1;margin:16px 0 2px;padding-bottom:8px;border-bottom:1px solid #31353b;font:700 19px 'Bodoni Moda',Georgia,serif;color:#c8a96b}
+@media(max-width:600px){.sec-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}}
 </style>
 <script>
 /* Photo counts + filter, and DELETE (select items, delete completely from page and Excel) */
 (function(){
-  var PRODUCTS=["T-shirt Styles","Polo Styles","Sweatshirt Styles","Hoodie Styles","Joggers & Shorts"];
-  var OPT_GROUPS=[["Design & decoration",["Colour Patterns","Print Designs","Printing Techniques","Embroidery"]],["Shape & construction",["Neck & Collar","Sleeve Styles","Fit & Shape","Pockets & Construction"]],["Fabric & finishing",["Fabric & GSM","Washing & Finishing"]],["Trims & labels",["Labels & Accessories"]]];
-  var part="products";
-  function groupOf(s){return PRODUCTS.indexOf(s)>-1?"products":"options";}
-  function inPart(r){return groupOf(r.__sheet)===part;}
+  /* Sections: id, chip label, heading, worksheets */
+  var SECTIONS=[
+    ["tshirt","👕 T-shirts","T-shirt section",["T-shirt Styles"]],
+    ["polo","👔 Polos","Polo section",["Polo Styles"]],
+    ["sweat","🧶 Sweatshirts","Sweatshirt section",["Sweatshirt Styles"]],
+    ["hoodie","🧥 Hoodies","Hoodie section",["Hoodie Styles"]],
+    ["jogger","🩳 Joggers & shorts","Joggers & shorts section",["Joggers & Shorts"]],
+    ["print","🖨️ Printing","Printing section",["Printing Techniques","Print Designs"]],
+    ["emb","🪡 Embroidery","Embroidery section",["Embroidery"]],
+    ["colour","🎨 Colours","Colour & pattern section",["Colour Patterns"]],
+    ["neck","⭕ Neck & collar","Neck & collar section",["Neck & Collar"]],
+    ["sleeve","💪 Sleeves","Sleeve section",["Sleeve Styles"]],
+    ["fit","📏 Fit & shape","Fit & shape section",["Fit & Shape"]],
+    ["fabric","🧵 Fabric & GSM","Fabric & GSM section",["Fabric & GSM"]],
+    ["pocket","👖 Pockets","Pockets & construction section",["Pockets & Construction"]],
+    ["wash","🫧 Washing","Washing & finishing section",["Washing & Finishing"]],
+    ["trim","🏷️ Trims & labels","Trims & labels section",["Labels & Accessories"]]
+  ];
+  /* Starter set for new joiners: existing items only */
+  var FRESHERS={"T-shirt Styles":["Round Neck","V-Neck","Oversized","Regular Fit"],"Polo Styles":["Regular Polo"],"Sweatshirt Styles":["Crew Neck"],"Hoodie Styles":["Pullover","Zip-Up"],"Joggers & Shorts":["Regular Joggers"],"Fabric & GSM":["Single Jersey","Pique","French Terry","Fleece"],"Printing Techniques":["Screen Printing","DTF","DTG"],"Embroidery":["Flat Embroidery","3D Puff Embroidery"],"Neck & Collar":["Crew Neck","V-Neck","Polo Collar"]};
+  var part="all";
+  function secIndex(r){for(var i=0;i<SECTIONS.length;i++)if(SECTIONS[i][3].indexOf(r.__sheet)>-1)return i;return SECTIONS.length;}
+  function secId(s){var x=SECTIONS.filter(function(c){return c[3].indexOf(s)>-1;})[0];return x?x[0]:"all";}
+  function isFresh(r){return (FRESHERS[r.__sheet]||[]).indexOf(titleOf(r))>-1;}
+  function inPart(r){return part==="all"||(part==="fresh"?isFresh(r):secId(r.__sheet)===part);}
   var dlDone=false;
   var mode="all",sel=new Set(),del=[],busy=Promise.resolve(),LS="garmentDeletedItems";
   try{del=JSON.parse(localStorage.getItem(LS)||"[]");}catch(e){del=[];}
@@ -158,7 +186,8 @@ document.addEventListener("DOMContentLoaded",function(){
       $$("pbWithS").textContent="(this sheet: "+sw+")";$$("pbWithoutS").textContent="(this sheet: "+(s.length-sw)+")";}
     else{$$("pbWithS").textContent="";$$("pbWithoutS").textContent="";}
     var hidden=allRows.length-everyone.length,rb=$$("pbRestore");
-    if($$("ptP")){$$("ptP").textContent=everyone.filter(function(r){return groupOf(r.__sheet)==="products";}).length;$$("ptO").textContent=everyone.filter(function(r){return groupOf(r.__sheet)==="options";}).length;}
+    document.querySelectorAll(".sec-tabs button").forEach(function(b){var k=b.dataset.p;
+      b.querySelector("small").textContent=everyone.filter(function(r){return k==="all"||(k==="fresh"?isFresh(r):secId(r.__sheet)===k);}).length;});
     rb.hidden=!hidden;rb.textContent="Restore "+hidden+" hidden item"+(hidden===1?"":"s");
   }
   function selUI(){var n=sel.size;sb.hidden=!n;$$("sbCount").textContent=n+" selected";
@@ -168,7 +197,14 @@ document.addEventListener("DOMContentLoaded",function(){
   var baseRender=render;
   render=function(){
     filteredRows=filteredRows.filter(function(r){return !isDel(r)&&inPart(r)&&(mode==="all"||(mode==="with"?has(r):!has(r)));});
+    filteredRows.sort(function(a,b){return secIndex(a)-secIndex(b);});
     stats();baseRender();
+    var last=-1;
+    document.querySelectorAll(".product-card").forEach(function(c){
+      var r=filteredRows[+c.dataset.index],i=secIndex(r);if(i===last||!SECTIONS[i])return;last=i;
+      var h=document.createElement("h4");h.className="sec-head";
+      h.textContent=SECTIONS[i][2]+" ("+filteredRows.filter(function(x){return secIndex(x)===i;}).length+")";
+      c.parentNode.insertBefore(h,c);});
     document.querySelectorAll(".product-card").forEach(function(c){
       if(c.querySelector(".sel-box"))return;
       var l=document.createElement("label");l.className="sel-box";l.title="Select for deleting";
@@ -293,34 +329,22 @@ document.addEventListener("DOMContentLoaded",function(){
       setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
     }catch(err){toast("Could not build the Excel file: "+(err.message||err),true);}
   },true);
-  /* ---------- partition: garment styles vs options & methods ---------- */
-  var tabs=document.createElement("div");tabs.className="part-tabs";
-  tabs.innerHTML='<button type="button" data-p="products" aria-pressed="true"><b>Garment styles <span id="ptP">0</span></b>Complete garments: T-shirt, polo, sweatshirt, hoodie, joggers and shorts.</button>'+
-    '<button type="button" data-p="options" aria-pressed="false"><b>Options &amp; methods <span id="ptO">0</span></b>Added to any style: neck, sleeve, fit, pocket, fabric, colour, print, embroidery, trims, washing.</button>';
+  /* ---------- section chips ---------- */
+  var tabs=document.createElement("nav");tabs.className="sec-tabs";tabs.setAttribute("aria-label","Catalogue sections");
+  tabs.innerHTML=[["all","🗂️ All"],["fresh","🌱 Freshers"]].concat(SECTIONS).map(function(c){
+    return '<button type="button" data-p="'+c[0]+'" aria-pressed="'+(c[0]==="all")+'">'+escapeHtml(c[1])+' <small></small></button>';}).join("");
   anchor.parentNode.insertBefore(tabs,anchor);
-  var sheetsSeen=[];
-  function optHtml(s){return '<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>';}
-  function buildSelect(){
-    var el=$$("sheetSelect"),cur=el.value,list=sheetsSeen.filter(function(s){return groupOf(s)===part;});
-    var html='<option value="All">'+(part==="products"?"All garment styles":"All options &amp; methods")+'</option>';
-    if(part==="products")html+=list.map(optHtml).join("");
-    else OPT_GROUPS.forEach(function(g){var it=list.filter(function(s){return g[1].indexOf(s)>-1;});if(it.length)html+='<optgroup label="'+escapeHtml(g[0])+'">'+it.map(optHtml).join("")+'</optgroup>';});
-    el.innerHTML=html;el.value=list.indexOf(cur)>-1?cur:"All";
-  }
   function setHeadings(){
-    var P=part==="products",q=function(s){return document.querySelector(s);};
-    q(".intro h2").textContent=P?"Explore the garment styles.":"Options & methods for any garment.";
-    q(".intro p.muted").textContent=P?"Each card is a complete garment style. Sleeve, pocket, print, embroidery, colour and fabric are options you add to any style, so you will find them under Options & methods.":"Mix these with any style: how it is shaped, decorated, made, finished and labelled.";
-    q(".catalog-toolbar h3").textContent=P?"Garment styles":"Options & methods";
-    q(".catalog-toolbar p.muted").textContent=P?"Open any style to see fabric, GSM and construction details.":"Pick a group from the worksheet list, or browse everything.";
+    var c=SECTIONS.filter(function(x){return x[0]===part;})[0];
+    var t=c?c[2]:part==="fresh"?"Freshers section: start here":"All sections";
+    document.querySelector(".catalog-toolbar h3").textContent=t;
+    document.querySelector(".catalog-toolbar p.muted").textContent=part==="fresh"?"The basics a new joiner should learn first.":"Open any item to see its details.";
   }
-  var origPop=populateSheets;
-  populateSheets=function(wb){origPop(wb);sheetsSeen=[].slice.call($$("sheetSelect").options).map(function(o){return o.value;}).filter(function(v){return v!=="All";});buildSelect();};
+  function setPart(p){part=p;sel.clear();
+    tabs.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.p===p);});setHeadings();}
   tabs.addEventListener("click",function(e){
-    var b=e.target.closest("button[data-p]");if(!b||b.dataset.p===part)return;
-    part=b.dataset.p;sel.clear();
-    tabs.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b);});
-    $$("subcategorySelect").value="";buildSelect();setHeadings();refreshSubcategories();rebuild();
+    var b=e.target.closest("button[data-p]");if(!b)return;
+    setPart(b.dataset.p);$$("searchInput").value="";rebuild();
   });
   /* ---------- deep link from the Learning Hub: #sheet=..  or  #open=sheet~name  (&from=lesson id) ---------- */
   function hashParams(){var o={};location.hash.replace(/^#/,'').split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)o[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});return o;}
@@ -330,8 +354,7 @@ document.addEventListener("DOMContentLoaded",function(){
     if(o.open){var a=o.open.split("~");sheet=a[0];name=a[1]||null;}
     if(o.from){window.__fromLesson=o.from;var back=document.querySelector('a.outline-btn[href="../index.html"]');if(back){back.href="../index.html#/lesson/"+o.from;back.textContent="\u2190 Back to lesson";}}
     if(!sheet||!allRows.some(function(r){return r.__sheet===sheet;}))return;
-    part=groupOf(sheet);tabs.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.p===part);});
-    buildSelect();$$("sheetSelect").value=sheet;$$("subcategorySelect").value="";setHeadings();refreshSubcategories();rebuild();
+    setPart(secId(sheet));rebuild();
     if(name){var idx=filteredRows.findIndex(function(r){return r.__sheet===sheet&&titleOf(r)===name;});if(idx>-1){openDetail(idx);}}
   }
   setHeadings();

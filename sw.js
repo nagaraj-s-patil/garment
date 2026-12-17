@@ -1,5 +1,5 @@
 /* Network first, so updates show at once; saved copy is used only when offline. */
-const C='glh-v3';
+const C='glh-v4';
 const SHELL=['./','styles.css','app.js','course.js','data/content.js','lib/xlsx.mini.min.js','data/Fabric_Inventory.xlsx'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));

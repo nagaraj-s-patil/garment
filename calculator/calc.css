@@ -1,0 +1,85 @@
+/* Price calculator, in the Learning Hub's black theme. */
+:root{--bg:#000000;--bg2:#111111;--bg3:#1c1c1c;--line:#333333;--tx:#ffffff;--mute:#c4c4c4;--ac:#6ea0ff;--ok:#5fd69b;--warn:#f2b660;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.6 'DM Sans',system-ui,Arial,sans-serif}
+a{color:var(--ac)}
+h1,h2,h3{font-family:'Bodoni Moda',Georgia,serif;font-weight:500;margin:0;line-height:1.15}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+.topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 5vw;border-bottom:1px solid var(--line);background:var(--bg2)}
+.brand-mark{width:40px;height:40px;border-radius:10px;background:var(--ac);color:#111111;display:grid;place-items:center;font:700 22px 'Bodoni Moda',Georgia,serif;text-decoration:none}
+.title{min-width:0}
+.eyebrow{margin:0;font-size:11px;letter-spacing:.14em;color:var(--ac);font-weight:600;text-transform:uppercase}
+.topbar h1{font-size:24px}
+.outline-btn{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:99px;color:var(--tx);text-decoration:none;font-size:14px;font-weight:500}
+.outline-btn:hover{border-color:var(--ac)}
+
+.shell{max-width:1180px;margin:0 auto;padding:28px 5vw 60px}
+.lede{margin:0 0 22px;max-width:68ch;color:var(--mute)}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:880px){.grid{grid-template-columns:minmax(0,370px) minmax(0,1fr);align-items:start}}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:20px;min-width:0}
+h2{margin:0 0 14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600;font-family:'DM Sans',system-ui,Arial,sans-serif}
+h3{margin:22px 0 10px;font-size:18px}
+
+label{display:block;margin:14px 0 6px;font-size:13px;font-weight:600}
+label:first-of-type{margin-top:0}
+select,input[type=number]{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.gsmline{margin:0;font-size:14px;color:var(--tx)}
+.hint{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.check{display:flex;gap:10px;align-items:center;font-weight:500;margin-top:16px}
+.check input{width:18px;height:18px;accent-color:var(--ac)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.tag.cat{background:#12281d;color:var(--ok);border:1px solid #1f4a35}
+.tag.est{background:#14203a;color:var(--ac);border:1px solid #284275}
+
+#compare{display:grid;gap:6px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;width:100%;text-align:left;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.crow:hover{border-color:#555}
+.crow[aria-pressed=true]{border-color:var(--ac);background:#0d1830}
+.crow b{font-variant-numeric:tabular-nums;font-weight:600}
+.crow i{grid-column:1/-1;display:block;height:4px;border-radius:3px;background:var(--bg3)}
+.crow[aria-pressed=true] i{background:var(--ac)}
+
+.prod{margin:0;font-size:14px;color:var(--mute)}
+.prod strong{color:var(--tx)}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:12px 0 6px}
+.big{font:500 clamp(38px,7vw,58px)/1 'Bodoni Moda',Georgia,serif;color:var(--ac);font-variant-numeric:tabular-nums}
+.unit{color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.sum td{padding:10px 0;border-top:1px solid var(--line);vertical-align:top}
+.sum td:last-child{text-align:right;font-weight:600}
+.sum td:first-child{color:var(--mute);padding-right:12px}
+.sum tr.total td{font-size:17px;color:var(--tx)}
+.sum tr.total td:first-child{color:var(--tx);font-weight:600}
+.box{margin-top:14px;padding:10px 13px;border-radius:8px;font-size:14px;border:1px solid}
+.box.warn{background:#2a2008;color:var(--warn);border-color:#5c4513}
+.box.est{background:#0d1830;color:#b7cdff;border-color:#284275}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+button.primary{min-height:44px;padding:0 22px;border:0;border-radius:99px;background:var(--ac);color:#111111;font:600 14px 'DM Sans',Arial,sans-serif;cursor:pointer}
+#fallback{display:none;width:100%;min-height:120px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx);font:13px/1.5 'DM Sans',Arial,sans-serif}
+#status{font-size:13px;color:var(--mute)}
+
+.method{margin-top:18px}
+.method ol{margin:0;padding-left:20px}
+.method li{margin:6px 0;max-width:80ch}
+.details{margin-top:18px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:880px){.details{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.details .wide{grid-column:1/-1}}
+.panel ul{margin:0;padding-left:18px}
+.panel li{margin:3px 0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.scroll table{min-width:480px;font-size:14px}
+.scroll th,.scroll td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.scroll th:first-child,.scroll td:first-child{text-align:left;position:sticky;left:0;background:var(--bg2);font-weight:600}
+.scroll thead th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.scroll tr:last-child td{border-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 11px;border:1px solid var(--line);border-radius:99px;font-size:13px}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+details p,details ul{margin:6px 0 10px;font-size:14px}
+.contact{font-size:14px;margin:0;line-height:1.7;overflow-wrap:anywhere}
+.foot{padding:22px 5vw 40px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:no-preference){.crow,button.primary,.outline-btn{transition:background .15s,border-color .15s}}

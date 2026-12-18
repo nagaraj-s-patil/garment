@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>Price Calculator · Garment Learning Hub</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&display=swap">
+  <link rel="stylesheet" href="calc.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-mark" href="../index.html" title="Back to Learning Hub">G</a>
+    <div class="title">
+      <p class="eyebrow">VARTHAGAM PRICE CATALOGUE 2026</p>
+      <h1>Price calculator</h1>
+    </div>
+    <a class="outline-btn" href="../index.html">← Learning Hub</a>
+  </header>
+
+  <main class="shell">
+    <p class="lede">Pick a style and a fabric. You get the catalogue's per-piece price range, the order total, the minimum order and the size chart. Anything the catalogue does not price is marked as an estimate. The example below is a polo, bamboo cotton, 2000 pcs.</p>
+
+    <div class="grid">
+      <section class="panel" aria-labelledby="pick-h">
+        <h2 id="pick-h">Your pick</h2>
+        <label for="style">Style</label>
+        <select id="style"></select>
+        <label for="fabric">Fabric</label>
+        <select id="fabric"></select>
+        <label>GSM (fabric weight)</label>
+        <p id="gsmhint" class="gsmline"></p>
+        <label for="qty">Quantity (pcs)</label>
+        <input type="number" id="qty" min="1" step="50" value="2000" inputmode="numeric">
+        <label class="check" id="lycrarow" for="lycra"><input type="checkbox" id="lycra"> Add lycra / spandex stretch <span class="tag est">estimate</span></label>
+        <h3>All fabrics for this style</h3>
+        <div id="compare"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="res-h" aria-live="polite">
+        <h2 id="res-h">Price</h2>
+        <p class="prod" id="prodline"></p>
+        <div class="price"><span class="big" id="range"></span><span class="unit">per piece</span><span id="badge"></span></div>
+        <table class="sum" id="sum"></table>
+        <div id="notes"></div>
+        <div class="actions">
+          <button class="primary" type="button" id="copy">Copy summary</button>
+          <span id="status"></span>
+        </div>
+        <textarea id="fallback" readonly aria-label="Summary to copy"></textarea>
+      </section>
+    </div>
+
+    <section class="panel method" id="method">
+      <h2>How the price is calculated</h2>
+      <ol>
+        <li><b>Look up.</b> The style and fabric you pick give the catalogue price range per piece (low to high). Nothing is worked out by formula.</li>
+        <li><b>Order total.</b> Quantity × the low price, and quantity × the high price. Example: 2000 × 490 = ₹9,80,000 and 2000 × 510 = ₹10,20,000.</li>
+        <li><b>Minimum order.</b> Below the minimum the catalogue gives no price, so the page warns you.</li>
+        <li><b>GSM.</b> Shown for information only. The catalogue gives no price for a different GSM, so the price does not change with it.</li>
+        <li><b>Lycra.</b> The +₹30 per piece is an estimate, not a Varthagam price. The result is then labelled "Estimate".</li>
+      </ol>
+      <p class="hint">Full notes, the quick by-hand method and where estimates fail: <a href="../index.html#/week/10">Guide 10, Price Estimating Guide</a>.</p>
+    </section>
+
+    <div class="details" id="details"></div>
+  </main>
+
+  <footer class="foot">Prices are from the Varthagam Price Catalogue 2026 in this hub. A lookup, not a quote.</footer>
+  <script src="calc.js?v=1"></script>
+</body>
+</html>

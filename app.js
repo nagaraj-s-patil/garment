@@ -33,7 +33,7 @@ function home(){
   <div class="bar"><i style="width:${p}%"></i></div></section>
   <a class="cont" href="${go}"><span><small>${last?'Continue learning':'Start learning'}</small><b>${esc(last?last.title:topics[0].title)}</b></span><span class="btn">${last?'Continue':'Start'} →</span></a>
   <h2 class="sec">Quick access</h2>
-  <div class="qagrid">${tile('o','#/library','📁','My files','PDFs and pictures')}${tile('b',go,'📖','Lessons','Read your notes')}${tile('g','#/fabrics','🧵','Fabrics','Inventory table 🔒')}${tile('v','catalogue/index.html','👕','Catalogue','Garment styles')}${tile('b wide','#/course','📚','Brand course','Day-by-day chapters, mark as read')}${tile('b wide','#/docs','📑','Open 3 PDFs together','Price catalogue, L size, GSM chart')}</div>
+  <div class="qagrid">${tile('o','#/library','📁','My files','PDFs and pictures')}${tile('b',go,'📖','Lessons','Read your notes')}${tile('g','#/fabrics','🧵','Fabrics','Inventory table 🔒')}${tile('v','catalogue/index.html','👕','Catalogue','Garment styles')}${tile('b wide','calculator/index.html','🧮','Price calculator','Pick a style and fabric to see the price. Method notes are in Guide 10')}${tile('b wide','#/course','📚','Brand course','Day-by-day chapters, mark as read')}${tile('b wide','#/docs','📑','Open 3 PDFs together','Price catalogue, L size, GSM chart')}</div>
   <h2 class="sec">Weekly notes</h2><div class="grid">${weeks.map(card).join('')}</div>
   <h2 class="sec">Guides &amp; reference</h2><div class="grid">${guides.map(card).join('')}</div>`;
 }
@@ -68,7 +68,7 @@ function lesson(id){
   app.innerHTML=`<div class="lesson"><div class="crumb"><a href="#/">Home</a> / <a href="#/week/${t.week.num}">${lab(t.week)}</a> / Lesson ${t.id.split('-')[1]}</div>
   <div class="eyebrow">${lab(t.week)} · ${esc(t.week.title)}</div><h1>${esc(t.title)}</h1>
   ${t.related?`<div class="related">${t.related.map(r=>`<a href="${r[1]}">↗ ${esc(r[0])}</a>`).join('')}</div>`:''}
-  <div class="tabs"><button data-v="n" aria-pressed="true">Notes</button><button data-v="p" aria-pressed="false">Original pages</button><button id="mark" style="margin-left:auto"></button></div>
+  <div class="tabs"><button data-v="n" aria-pressed="true">Notes</button>${t.pages.some(p=>p.img)?'<button data-v="p" aria-pressed="false">Original pages</button>':''}<button id="mark" style="margin-left:auto"></button></div>
   ${t.gsmFilter?'<div class="gsmbar"><span>Our factory range: <b>180 GSM and above</b>. Lighter fabrics are hidden because we do not make them.</span><button id="gsmT" class="btn ghost"></button></div>':''}<div id="hint" class="hint"></div><div id="body">${notes(t)}</div>
   <div class="nav2">${prev?`<a class="btn ghost" href="#/lesson/${prev.id}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a class="btn" href="#/lesson/${next.id}">${esc(next.title)} →</a>`:`<a class="btn ghost" href="#/">Back to home</a>`}</div></div>`;
   const hint=()=>{$('hint').textContent=app.querySelector('#body .plink')?'Tip: blue underlined words open that product in the style catalogue.':''};hint();

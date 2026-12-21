@@ -1,0 +1,679 @@
+{
+ "cols": [
+  [
+   "cotton",
+   "Cotton",
+   1.0
+  ],
+  [
+   "eco",
+   "Bamboo / Organic / Tencel",
+   1.2
+  ],
+  [
+   "aus",
+   "Australian",
+   1.4
+  ],
+  [
+   "supima",
+   "Supima",
+   1.5
+  ],
+  [
+   "supimaM",
+   "Supima mercerised",
+   1.68
+  ],
+  [
+   "poly60",
+   "Cotton-Poly 60:40",
+   1.1
+  ],
+  [
+   "lycra",
+   "Cotton-Lycra 95:5",
+   1.08
+  ]
+ ],
+ "rows": [
+  {
+   "id": "wc",
+   "name": "Women's crew neck T-shirt",
+   "gsm": 180,
+   "base": 260.0,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 250.0,
+     "hi": 270.0,
+     "mid": 260.0
+    },
+    "eco": {
+     "src": "catalogue",
+     "lo": 310.0,
+     "hi": 330.0,
+     "mid": 320.0
+    },
+    "aus": {
+     "src": "catalogue",
+     "lo": 330.0,
+     "hi": 350.0,
+     "mid": 340.0
+    },
+    "supima": {
+     "src": "catalogue",
+     "lo": 380.0,
+     "hi": 400.0,
+     "mid": 390.0
+    },
+    "supimaM": {
+     "src": "estimate",
+     "mid": 435,
+     "lo": 417.59999999999997,
+     "hi": 452.40000000000003,
+     "thin": true
+    },
+    "poly60": {
+     "src": "estimate",
+     "mid": 285,
+     "lo": 273.59999999999997,
+     "hi": 296.40000000000003,
+     "thin": true
+    },
+    "lycra": {
+     "src": "estimate",
+     "mid": 280,
+     "lo": 268.8,
+     "hi": 291.2,
+     "thin": true
+    }
+   }
+  },
+  {
+   "id": "cr",
+   "name": "Women's crop top",
+   "gsm": 180,
+   "base": 235.0,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 225.0,
+     "hi": 245.0,
+     "mid": 235.0
+    },
+    "eco": {
+     "src": "catalogue",
+     "lo": 290.0,
+     "hi": 320.0,
+     "mid": 305.0
+    },
+    "aus": {
+     "src": "catalogue",
+     "lo": 310.0,
+     "hi": 340.0,
+     "mid": 325.0
+    },
+    "supima": {
+     "src": "catalogue",
+     "lo": 350.0,
+     "hi": 380.0,
+     "mid": 365.0
+    },
+    "supimaM": {
+     "src": "estimate",
+     "mid": 395,
+     "lo": 379.2,
+     "hi": 410.8,
+     "thin": true
+    },
+    "poly60": {
+     "src": "estimate",
+     "mid": 260,
+     "lo": 249.6,
+     "hi": 270.40000000000003,
+     "thin": true
+    },
+    "lycra": {
+     "src": "estimate",
+     "mid": 255,
+     "lo": 244.79999999999998,
+     "hi": 265.2,
+     "thin": true
+    }
+   }
+  },
+  {
+   "id": "mc",
+   "name": "Men's crew neck T-shirt",
+   "gsm": 180,
+   "base": 277.5,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 270.0,
+     "hi": 285.0,
+     "mid": 277.5
+    },
+    "eco": {
+     "src": "catalogue",
+     "lo": 340.0,
+     "hi": 360.0,
+     "mid": 350.0
+    },
+    "aus": {
+     "src": "catalogue",
+     "lo": 380.0,
+     "hi": 400.0,
+     "mid": 390.0
+    },
+    "supima": {
+     "src": "catalogue",
+     "lo": 420.0,
+     "hi": 450.0,
+     "mid": 435.0
+    },
+    "supimaM": {
+     "src": "estimate",
+     "mid": 465,
+     "lo": 446.4,
+     "hi": 483.6,
+     "thin": true
+    },
+    "poly60": {
+     "src": "estimate",
+     "mid": 305,
+     "lo": 292.8,
+     "hi": 317.2,
+     "thin": true
+    },
+    "lycra": {
+     "src": "estimate",
+     "mid": 300,
+     "lo": 288.0,
+     "hi": 312.0,
+     "thin": true
+    }
+   }
+  },
+  {
+   "id": "ol",
+   "name": "Oversized T-shirt, loopknit",
+   "gsm": 240,
+   "base": 390.0,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 380.0,
+     "hi": 400.0,
+     "mid": 390.0
+    },
+    "eco": {
+     "src": "catalogue",
+     "lo": 460.0,
+     "hi": 480.0,
+     "mid": 470.0
+    },
+    "aus": {
+     "src": "catalogue",
+     "lo": 540.0,
+     "hi": 560.0,
+     "mid": 550.0
+    },
+    "supima": {
+     "src": "catalogue",
+     "lo": 560.0,
+     "hi": 590.0,
+     "mid": 575.0
+    },
+    "supimaM": {
+     "src": "estimate",
+     "mid": 655,
+     "lo": 628.8,
+     "hi": 681.2,
+     "thin": true
+    },
+    "poly60": {
+     "src": "estimate",
+     "mid": 430,
+     "lo": 412.8,
+     "hi": 447.2,
+     "thin": true
+    },
+    "lycra": {
+     "src": "estimate",
+     "mid": 420,
+     "lo": 403.2,
+     "hi": 436.8,
+     "thin": true
+    }
+   }
+  },
+  {
+   "id": "oi",
+   "name": "Oversized T-shirt, interlock",
+   "gsm": 240,
+   "base": 430.0,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 420.0,
+     "hi": 440.0,
+     "mid": 430.0
+    },
+    "eco": {
+     "src": "catalogue",
+     "lo": 460.0,
+     "hi": 490.0,
+     "mid": 475.0
+    },
+    "aus": {
+     "src": "estimate",
+     "mid": 600,
+     "lo": 576.0,
+     "hi": 624.0,
+     "thin": false
+    },
+    "supima": {
+     "src": "catalogue",
+     "lo": 620.0,
+     "hi": 650.0,
+     "mid": 635.0
+    },
+    "supimaM": {
+     "src": "catalogue",
+     "lo": 700.0,
+     "hi": 730.0,
+     "mid": 715.0
+    },
+    "poly60": {
+     "src": "estimate",
+     "mid": 475,
+     "lo": 456.0,
+     "hi": 494.0,
+     "thin": true
+    },
+    "lycra": {
+     "src": "estimate",
+     "mid": 465,
+     "lo": 446.4,
+     "hi": 483.6,
+     "thin": true
+    }
+   }
+  },
+  {
+   "id": "pp",
+   "name": "Polo, pique",
+   "gsm": 220,
+   "base": 427.5,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 420.0,
+     "hi": 435.0,
+     "mid": 427.5
+    },
+    "eco": {
+     "src": "catalogue",
+     "lo": 490.0,
+     "hi": 510.0,
+     "mid": 500.0
+    },
+    "aus": {
+     "src": "estimate",
+     "mid": 600,
+     "lo": 576.0,
+     "hi": 624.0,
+     "thin": false
+    },
+    "supima": {
+     "src": "catalogue",
+     "lo": 600.0,
+     "hi": 630.0,
+     "mid": 615.0
+    },
+    "supimaM": {
+     "src": "estimate",
+     "mid": 720,
+     "lo": 691.1999999999999,
+     "hi": 748.8000000000001,
+     "thin": true
+    },
+    "poly60": {
+     "src": "estimate",
+     "mid": 470,
+     "lo": 451.2,
+     "hi": 488.8,
+     "thin": true
+    },
+    "lycra": {
+     "src": "catalogue",
+     "lo": 450.0,
+     "hi": 470.0,
+     "mid": 460.0
+    }
+   }
+  },
+  {
+   "id": "pi",
+   "name": "Polo, interlock",
+   "gsm": 240,
+   "base": 445.0,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 430.0,
+     "hi": 460.0,
+     "mid": 445.0
+    },
+    "eco": {
+     "src": "estimate",
+     "mid": 535,
+     "lo": 513.6,
+     "hi": 556.4,
+     "thin": false
+    },
+    "aus": {
+     "src": "estimate",
+     "mid": 625,
+     "lo": 600.0,
+     "hi": 650.0,
+     "thin": false
+    },
+    "supima": {
+     "src": "catalogue",
+     "lo": 650.0,
+     "hi": 680.0,
+     "mid": 665.0
+    },
+    "supimaM": {
+     "src": "catalogue",
+     "lo": 740.0,
+     "hi": 770.0,
+     "mid": 755.0
+    },
+    "poly60": {
+     "src": "catalogue",
+     "lo": 485.0,
+     "hi": 500.0,
+     "mid": 492.5
+    },
+    "lycra": {
+     "src": "estimate",
+     "mid": 480,
+     "lo": 460.79999999999995,
+     "hi": 499.20000000000005,
+     "thin": true
+    }
+   }
+  },
+  {
+   "id": "pc",
+   "name": "Polo, popcorn",
+   "gsm": 240,
+   "base": 462.5,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 450.0,
+     "hi": 475.0,
+     "mid": 462.5
+    },
+    "eco": {
+     "src": "catalogue",
+     "lo": 560.0,
+     "hi": 580.0,
+     "mid": 570.0
+    },
+    "aus": {
+     "src": "estimate",
+     "mid": 650,
+     "lo": 624.0,
+     "hi": 676.0,
+     "thin": false
+    },
+    "supima": {
+     "src": "estimate",
+     "mid": 695,
+     "lo": 667.1999999999999,
+     "hi": 722.8000000000001,
+     "thin": false
+    },
+    "supimaM": {
+     "src": "estimate",
+     "mid": 775,
+     "lo": 744.0,
+     "hi": 806.0,
+     "thin": true
+    },
+    "poly60": {
+     "src": "estimate",
+     "mid": 510,
+     "lo": 489.59999999999997,
+     "hi": 530.4,
+     "thin": true
+    },
+    "lycra": {
+     "src": "estimate",
+     "mid": 500,
+     "lo": 480.0,
+     "hi": 520.0,
+     "thin": true
+    }
+   }
+  },
+  {
+   "id": "sh",
+   "name": "Shorts",
+   "gsm": 240,
+   "base": 420.0,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 410.0,
+     "hi": 430.0,
+     "mid": 420.0
+    },
+    "eco": {
+     "src": "catalogue",
+     "lo": 460.0,
+     "hi": 490.0,
+     "mid": 475.0
+    },
+    "aus": {
+     "src": "catalogue",
+     "lo": 510.0,
+     "hi": 540.0,
+     "mid": 525.0
+    },
+    "supima": {
+     "src": "catalogue",
+     "lo": 560.0,
+     "hi": 580.0,
+     "mid": 570.0
+    },
+    "supimaM": {
+     "src": "estimate",
+     "mid": 705,
+     "lo": 676.8,
+     "hi": 733.2,
+     "thin": true
+    },
+    "poly60": {
+     "src": "estimate",
+     "mid": 460,
+     "lo": 441.59999999999997,
+     "hi": 478.40000000000003,
+     "thin": true
+    },
+    "lycra": {
+     "src": "estimate",
+     "mid": 455,
+     "lo": 436.8,
+     "hi": 473.2,
+     "thin": true
+    }
+   }
+  },
+  {
+   "id": "tp",
+   "name": "Track pants / joggers",
+   "gsm": 260,
+   "base": 540.0,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 530.0,
+     "hi": 550.0,
+     "mid": 540.0
+    },
+    "eco": {
+     "src": "catalogue",
+     "lo": 640.0,
+     "hi": 680.0,
+     "mid": 660.0
+    },
+    "aus": {
+     "src": "catalogue",
+     "lo": 750.0,
+     "hi": 790.0,
+     "mid": 770.0
+    },
+    "supima": {
+     "src": "catalogue",
+     "lo": 800.0,
+     "hi": 840.0,
+     "mid": 820.0
+    },
+    "supimaM": {
+     "src": "estimate",
+     "mid": 905,
+     "lo": 868.8,
+     "hi": 941.2,
+     "thin": true
+    },
+    "poly60": {
+     "src": "estimate",
+     "mid": 595,
+     "lo": 571.1999999999999,
+     "hi": 618.8000000000001,
+     "thin": true
+    },
+    "lycra": {
+     "src": "estimate",
+     "mid": 585,
+     "lo": 561.6,
+     "hi": 608.4,
+     "thin": true
+    }
+   }
+  },
+  {
+   "id": "sw",
+   "name": "Sweatshirt",
+   "gsm": 280,
+   "base": 570.0,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 550.0,
+     "hi": 590.0,
+     "mid": 570.0
+    },
+    "eco": {
+     "src": "catalogue",
+     "lo": 630.0,
+     "hi": 670.0,
+     "mid": 650.0
+    },
+    "aus": {
+     "src": "catalogue",
+     "lo": 780.0,
+     "hi": 800.0,
+     "mid": 790.0
+    },
+    "supima": {
+     "src": "catalogue",
+     "lo": 830.0,
+     "hi": 870.0,
+     "mid": 850.0
+    },
+    "supimaM": {
+     "src": "estimate",
+     "mid": 960,
+     "lo": 921.5999999999999,
+     "hi": 998.4000000000001,
+     "thin": true
+    },
+    "poly60": {
+     "src": "estimate",
+     "mid": 625,
+     "lo": 600.0,
+     "hi": 650.0,
+     "thin": true
+    },
+    "lycra": {
+     "src": "estimate",
+     "mid": 615,
+     "lo": 590.4,
+     "hi": 639.6,
+     "thin": true
+    }
+   }
+  },
+  {
+   "id": "ho",
+   "name": "Hoodie",
+   "gsm": 280,
+   "base": 800.0,
+   "cells": {
+    "cotton": {
+     "src": "catalogue",
+     "lo": 780.0,
+     "hi": 820.0,
+     "mid": 800.0
+    },
+    "eco": {
+     "src": "catalogue",
+     "lo": 860.0,
+     "hi": 900.0,
+     "mid": 880.0
+    },
+    "aus": {
+     "src": "catalogue",
+     "lo": 980.0,
+     "hi": 1020.0,
+     "mid": 1000.0
+    },
+    "supima": {
+     "src": "catalogue",
+     "lo": 1200.0,
+     "hi": 1300.0,
+     "mid": 1250.0
+    },
+    "supimaM": {
+     "src": "estimate",
+     "mid": 1345,
+     "lo": 1291.2,
+     "hi": 1398.8,
+     "thin": true
+    },
+    "poly60": {
+     "src": "estimate",
+     "mid": 880,
+     "lo": 844.8,
+     "hi": 915.2,
+     "thin": true
+    },
+    "lycra": {
+     "src": "estimate",
+     "mid": 865,
+     "lo": 830.4,
+     "hi": 899.6,
+     "thin": true
+    }
+   }
+  }
+ ]
+}

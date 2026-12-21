@@ -9,8 +9,10 @@ WHAT IS INSIDE (10 parts)
 - Part 7: T-Shirt Measurement Guide (5 lessons, with the photos).
 - Part 8: Knitted Fabric GSM Reference (1 lesson, all tables).
 - Part 9: Style catalogue (catalogue folder) - garment styles, options and methods, with photos.
-- Part 10: Price Estimating Guide (4 lessons) - how the price calculator works, the quick by-hand estimate,
-  GSM and price, and where estimates fail. The Price calculator itself is in the calculator folder.
+- Part 10: Price Estimating Guide (6 lessons) - how the price calculator works, the quick by-hand estimate,
+  GSM and price, where estimates fail, the ONE-CHART price method (lesson 10-5, start here) and the
+  methods that were tested (lesson 10-6). The Price calculator is in the calculator folder; the test
+  scripts and results are in calculator/analysis; the chart picture is docs/price-chart.png.
 Each lesson has "Notes" (readable text) and "Original pages" (your PDF pages as pictures).
 Mark lessons as revised; progress is saved in your browser. The search box searches every note.
 
